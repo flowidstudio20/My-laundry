@@ -63,11 +63,15 @@ class Struk {
     bungkus(s, lebar).forEach((p) => this.baris(p));
     return this;
   }
-  qr(data: string) {
+  /** Teks putih di atas hitam (GS B), untuk penanda penting. */
+  terbalik(on: boolean) {
+    return this.raw(0x1d, 0x42, on ? 1 : 0);
+  }
+  qr(data: string, modul = 6) {
     const isi = Array.from(new TextEncoder().encode(data));
     const pl = isi.length + 3;
     this.raw(0x1d, 0x28, 0x6b, 4, 0, 0x31, 0x41, 0x32, 0x00); // model 2
-    this.raw(0x1d, 0x28, 0x6b, 3, 0, 0x31, 0x43, 0x06); // ukuran modul
+    this.raw(0x1d, 0x28, 0x6b, 3, 0, 0x31, 0x43, modul); // ukuran modul
     this.raw(0x1d, 0x28, 0x6b, 3, 0, 0x31, 0x45, 0x31); // koreksi M
     this.raw(0x1d, 0x28, 0x6b, pl & 0xff, pl >> 8, 0x31, 0x50, 0x30, ...isi);
     this.raw(0x1d, 0x28, 0x6b, 3, 0, 0x31, 0x51, 0x30); // cetak
@@ -218,13 +222,56 @@ export function strukNota(d: {
   return s.bytes();
 }
 
-/** Label kecil untuk ditempel di kantong cucian. */
-export function strukLabel(d: { nota: Nota; pelanggan: Pelanggan }) {
+const tanggalPendek = (iso: string) =>
+  new Intl.DateTimeFormat("id-ID", {
+    timeZone: "Asia/Jakarta",
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(new Date(iso));
+
+/** Label untuk ditempel di kantong cucian: dibaca dari jauh oleh karyawan saat mencari kantong. */
+export function strukLabel(d: { nota: Nota; pelanggan: Pelanggan; items?: NotaItem[] }) {
+  const { nota, pelanggan, items = [] } = d;
+  const { qr } = opsiCetak();
   const s = new Struk().init().tengah();
-  s.tebal(true).ukuran(2).baris(d.nota.kode).ukuran(1).baris(d.pelanggan.nama).ukuran(0).tebal(false);
-  if (d.nota.rak) s.baris(`Rak ${d.nota.rak}`);
-  if (d.nota.estimasi_selesai) s.baris(`Selesai ${waktu(d.nota.estimasi_selesai)}`);
-  if (d.nota.express) s.tebal(true).baris("EXPRESS").tebal(false);
+
+  s.tebal(true).baris("MECCA LAUNDRY").tebal(false).garis("=");
+
+  // Nomor nota dan nama: paling besar, untuk dicari dari rak.
+  s.tebal(true).ukuran(2).baris(nota.kode).ukuran(1).paragraf(pelanggan.nama.toUpperCase()).ukuran(0).tebal(false);
+  s.baris(tampilWa(pelanggan.no_wa));
+
+  const tanda = [nota.express && " EXPRESS ", nota.antar && " ANTAR "].filter(Boolean) as string[];
+  if (tanda.length) {
+    s.baris().tebal(true).ukuran(1).terbalik(true).teks(tanda.join(" ")).terbalik(false).raw(0x0a).ukuran(0).tebal(false);
+  }
+
+  s.kiri().garis();
+  for (const i of items) {
+    s.kiriKanan(i.nama_layanan, `${angka(Number(i.jumlah))} ${LABEL_SATUAN[i.satuan]}`);
+  }
+  if (nota.jumlah_item) s.kiriKanan("Jumlah potong", `${nota.jumlah_item} pcs`);
+  if (nota.rincian_item) s.paragraf(nota.rincian_item);
+  s.garis();
+
+  s.kiriKanan("Masuk", tanggalPendek(nota.dibuat_pada));
+  if (nota.estimasi_selesai) s.tebal(true).kiriKanan("Selesai", tanggalPendek(nota.estimasi_selesai)).tebal(false);
+  if (nota.rak) s.tebal(true).kiriKanan("Rak", nota.rak).tebal(false);
+  s.kiriKanan("Bayar", nota.status_bayar === "lunas" ? "LUNAS" : `BELUM Rp${uang(nota.total)}`);
+
+  if (nota.antar && pelanggan.alamat) {
+    s.garis().tebal(true).baris("Antar ke:").tebal(false).paragraf(pelanggan.alamat);
+  }
+  if (nota.catatan) {
+    s.garis().tebal(true).baris("Catatan:").tebal(false).paragraf(nota.catatan);
+  }
+
+  s.garis().tengah();
+  if (qr) s.qr(linkNota(nota.token), 4).baris();
+  s.baris("- - - - potong di sini - - - -");
   return s.feed(6).bytes();
 }
 
