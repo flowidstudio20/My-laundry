@@ -1,0 +1,342 @@
+"use client";
+
+import type { Nota, NotaItem, Pelanggan, Pengaturan } from "./wa";
+import { LABEL_METODE, LABEL_SATUAN, angka, tampilWa } from "./format";
+import { linkNota } from "./wa";
+
+// Printer BP-ECO58D (nama Bluetooth RPP02N), kertas 58 mm = 32 karakter per baris.
+const LEBAR = 32;
+
+const LAYANAN_BLE = [
+  0x18f0,
+  "e7810a71-73ae-499d-8c15-faa9aef0c3f2",
+  0xff00,
+  0xffe0,
+  "49535343-fe7d-4ae5-8fa9-9fafd205e455",
+];
+
+/* ---------- ESC/POS ---------- */
+
+class Struk {
+  private b: number[] = [];
+
+  raw(...n: number[]) {
+    this.b.push(...n);
+    return this;
+  }
+  init() {
+    return this.raw(0x1b, 0x40);
+  }
+  tengah() {
+    return this.raw(0x1b, 0x61, 1);
+  }
+  kiri() {
+    return this.raw(0x1b, 0x61, 0);
+  }
+  tebal(on: boolean) {
+    return this.raw(0x1b, 0x45, on ? 1 : 0);
+  }
+  /** 0 normal, 1 tinggi 2x, 2 lebar+tinggi 2x */
+  ukuran(n: 0 | 1 | 2) {
+    return this.raw(0x1d, 0x21, n === 0 ? 0x00 : n === 1 ? 0x01 : 0x11);
+  }
+  teks(s: string) {
+    for (const ch of ascii(s)) this.b.push(ch.charCodeAt(0));
+    return this;
+  }
+  baris(s = "") {
+    return this.teks(s).raw(0x0a);
+  }
+  garis(ch = "-") {
+    return this.baris(ch.repeat(LEBAR));
+  }
+  kiriKanan(kiri: string, kanan: string, lebar = LEBAR) {
+    const ruang = lebar - kanan.length;
+    const potongan = bungkus(kiri, ruang - 1);
+    potongan.forEach((p, i) => {
+      if (i === potongan.length - 1) this.baris(p.padEnd(ruang) + kanan);
+      else this.baris(p);
+    });
+    return this;
+  }
+  paragraf(s: string, lebar = LEBAR) {
+    bungkus(s, lebar).forEach((p) => this.baris(p));
+    return this;
+  }
+  qr(data: string) {
+    const isi = Array.from(new TextEncoder().encode(data));
+    const pl = isi.length + 3;
+    this.raw(0x1d, 0x28, 0x6b, 4, 0, 0x31, 0x41, 0x32, 0x00); // model 2
+    this.raw(0x1d, 0x28, 0x6b, 3, 0, 0x31, 0x43, 0x06); // ukuran modul
+    this.raw(0x1d, 0x28, 0x6b, 3, 0, 0x31, 0x45, 0x31); // koreksi M
+    this.raw(0x1d, 0x28, 0x6b, pl & 0xff, pl >> 8, 0x31, 0x50, 0x30, ...isi);
+    this.raw(0x1d, 0x28, 0x6b, 3, 0, 0x31, 0x51, 0x30); // cetak
+    return this;
+  }
+  feed(n = 3) {
+    return this.raw(0x1b, 0x64, n);
+  }
+  bytes() {
+    return new Uint8Array(this.b);
+  }
+}
+
+function ascii(s: string) {
+  return s
+    .replace(/²/g, "2")
+    .replace(/[•·]/g, "-")
+    .replace(/[–—]/g, "-")
+    .replace(/[‘’]/g, "'")
+    .replace(/[“”]/g, '"')
+    .normalize("NFD")
+    .replace(/[^\x20-\x7e]/g, "");
+}
+
+function bungkus(s: string, lebar: number) {
+  const kata = ascii(s).split(/\s+/).filter(Boolean);
+  const hasil: string[] = [];
+  let sekarang = "";
+  for (const k of kata) {
+    let w = k;
+    while (w.length > lebar) {
+      if (sekarang) {
+        hasil.push(sekarang);
+        sekarang = "";
+      }
+      hasil.push(w.slice(0, lebar));
+      w = w.slice(lebar);
+    }
+    if (!sekarang) sekarang = w;
+    else if ((sekarang + " " + w).length <= lebar) sekarang += " " + w;
+    else {
+      hasil.push(sekarang);
+      sekarang = w;
+    }
+  }
+  if (sekarang || hasil.length === 0) hasil.push(sekarang);
+  return hasil;
+}
+
+const uang = (n: number) => new Intl.NumberFormat("id-ID").format(Math.round(n));
+
+function waktu(iso: string) {
+  return new Intl.DateTimeFormat("id-ID", {
+    timeZone: "Asia/Jakarta",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(new Date(iso));
+}
+
+export type OpsiCetak = { qr: boolean; salinan: number };
+
+export function opsiCetak(): OpsiCetak {
+  try {
+    const o = JSON.parse(localStorage.getItem("mecca-cetak") ?? "{}");
+    return { qr: o.qr ?? true, salinan: Math.min(Math.max(Number(o.salinan) || 1, 1), 3) };
+  } catch {
+    return { qr: true, salinan: 1 };
+  }
+}
+
+export function simpanOpsiCetak(o: OpsiCetak) {
+  try {
+    localStorage.setItem("mecca-cetak", JSON.stringify(o));
+  } catch {
+    /* penyimpanan browser tidak tersedia */
+  }
+}
+
+export function strukNota(d: {
+  nota: Nota;
+  items: NotaItem[];
+  pelanggan: Pelanggan;
+  pengaturan: Pengaturan;
+}) {
+  const { nota, items, pelanggan, pengaturan } = d;
+  const { qr, salinan } = opsiCetak();
+  const s = new Struk().init();
+
+  for (let c = 0; c < salinan; c++) {
+    s.tengah().tebal(true).ukuran(2).baris(pengaturan.nama_toko.toUpperCase()).ukuran(0).tebal(false);
+    if (pengaturan.tagline) s.baris(pengaturan.tagline);
+    s.paragraf(pengaturan.alamat);
+    s.baris(`WA ${tampilWa(pengaturan.no_wa)}`);
+    s.kiri().garis();
+    s.kiriKanan("Nota", nota.kode);
+    s.kiriKanan("Masuk", waktu(nota.dibuat_pada));
+    if (nota.estimasi_selesai) s.kiriKanan("Selesai", waktu(nota.estimasi_selesai));
+    s.kiriKanan("Nama", pelanggan.nama);
+    s.kiriKanan("WA", tampilWa(pelanggan.no_wa));
+    if (nota.rak) s.kiriKanan("Rak", nota.rak);
+    if (nota.express || nota.antar) {
+      s.tebal(true)
+        .baris([nota.express ? "EXPRESS" : "", nota.antar ? "DIANTAR" : ""].filter(Boolean).join(" / "))
+        .tebal(false);
+    }
+    s.garis();
+    let subtotal = 0;
+    for (const i of items) {
+      subtotal += i.subtotal ?? 0;
+      s.paragraf(i.nama_layanan);
+      s.kiriKanan(`  ${angka(Number(i.jumlah))} ${LABEL_SATUAN[i.satuan]} x ${uang(i.harga)}`, uang(i.subtotal ?? 0));
+    }
+    if (nota.jumlah_item) s.baris(`  Jumlah potong: ${nota.jumlah_item}`);
+    if (nota.rincian_item) s.paragraf(`  ${nota.rincian_item}`);
+    s.garis();
+    if (nota.diskon > 0) {
+      s.kiriKanan("Subtotal", uang(subtotal));
+      s.kiriKanan("Diskon", "-" + uang(nota.diskon));
+    }
+    s.tebal(true).ukuran(1).kiriKanan("TOTAL", "Rp" + uang(nota.total)).ukuran(0).tebal(false);
+    s.tengah().tebal(true);
+    s.baris(
+      nota.status_bayar === "lunas"
+        ? `LUNAS${nota.metode_bayar ? " - " + LABEL_METODE[nota.metode_bayar] : ""}`
+        : "BELUM DIBAYAR",
+    );
+    s.tebal(false);
+    if (nota.catatan) s.kiri().paragraf("Catatan: " + nota.catatan).tengah();
+    s.garis();
+    if (qr) {
+      s.qr(linkNota(nota.token)).baris().baris("Scan untuk cek status cucian");
+    } else {
+      s.paragraf(`Cek status: ${linkNota(nota.token)}`);
+    }
+    s.baris("Terima kasih").baris(`Stempel: ${pelanggan.stempel}/${pengaturan.target_stempel}`);
+    s.feed(4);
+  }
+  return s.bytes();
+}
+
+/** Label kecil untuk ditempel di kantong cucian. */
+export function strukLabel(d: { nota: Nota; pelanggan: Pelanggan }) {
+  const s = new Struk().init().tengah();
+  s.tebal(true).ukuran(2).baris(d.nota.kode).ukuran(1).baris(d.pelanggan.nama).ukuran(0).tebal(false);
+  if (d.nota.rak) s.baris(`Rak ${d.nota.rak}`);
+  if (d.nota.estimasi_selesai) s.baris(`Selesai ${waktu(d.nota.estimasi_selesai)}`);
+  if (d.nota.express) s.tebal(true).baris("EXPRESS").tebal(false);
+  return s.feed(4).bytes();
+}
+
+export function strukTes() {
+  return new Struk()
+    .init()
+    .tengah()
+    .tebal(true)
+    .ukuran(2)
+    .baris("MECCA")
+    .ukuran(0)
+    .tebal(false)
+    .baris("Tes printer berhasil")
+    .kiri()
+    .garis()
+    .kiriKanan("Kiri", "Kanan")
+    .garis("=")
+    .feed(4)
+    .bytes();
+}
+
+/* ---------- Web Bluetooth ---------- */
+
+type Karakteristik = {
+  properties: { write: boolean; writeWithoutResponse: boolean };
+  writeValueWithoutResponse(v: BufferSource): Promise<void>;
+  writeValueWithResponse(v: BufferSource): Promise<void>;
+};
+type Perangkat = {
+  name?: string;
+  gatt?: {
+    connected: boolean;
+    connect(): Promise<{
+      getPrimaryServices(): Promise<{ getCharacteristics(): Promise<Karakteristik[]> }[]>;
+    }>;
+  };
+};
+type BluetoothNav = {
+  requestDevice(o: unknown): Promise<Perangkat>;
+  getDevices?: () => Promise<Perangkat[]>;
+};
+
+let perangkat: Perangkat | null = null;
+let tulis: Karakteristik | null = null;
+
+function bt(): BluetoothNav | null {
+  return (navigator as unknown as { bluetooth?: BluetoothNav }).bluetooth ?? null;
+}
+
+export function bluetoothTersedia() {
+  return typeof navigator !== "undefined" && bt() !== null;
+}
+
+export function namaPrinter() {
+  return perangkat?.name ?? null;
+}
+
+async function siapkan(p: Perangkat) {
+  const server = await p.gatt!.connect();
+  const daftar = await server.getPrimaryServices();
+  for (const layanan of daftar) {
+    for (const k of await layanan.getCharacteristics()) {
+      if (k.properties.writeWithoutResponse || k.properties.write) {
+        perangkat = p;
+        tulis = k;
+        return;
+      }
+    }
+  }
+  throw new Error("Printer tersambung, tapi jalur cetaknya tidak ditemukan.");
+}
+
+export async function hubungkanPrinter() {
+  const nav = bt();
+  if (!nav) throw new Error("Browser ini tidak mendukung Bluetooth. Pakai Chrome di Android, atau cetak lewat RawBT.");
+  const p = await nav.requestDevice({
+    filters: [{ namePrefix: "RPP" }, { namePrefix: "BP" }, { services: [0x18f0] }],
+    optionalServices: LAYANAN_BLE,
+  });
+  await siapkan(p);
+  return p.name ?? "Printer";
+}
+
+async function pastikanTersambung() {
+  if (perangkat?.gatt?.connected && tulis) return;
+  if (perangkat) return siapkan(perangkat);
+  const nav = bt();
+  const kenal = nav?.getDevices ? await nav.getDevices().catch(() => []) : [];
+  const cocok = kenal.find((d) => /^(RPP|BP)/i.test(d.name ?? ""));
+  if (cocok) return siapkan(cocok);
+  await hubungkanPrinter();
+}
+
+export async function cetakBluetooth(data: Uint8Array) {
+  await pastikanTersambung();
+  const k = tulis!;
+  const potong = 100;
+  for (let i = 0; i < data.length; i += potong) {
+    const bagian = data.slice(i, i + potong);
+    if (k.properties.writeWithoutResponse) await k.writeValueWithoutResponse(bagian);
+    else await k.writeValueWithResponse(bagian);
+    await new Promise((r) => setTimeout(r, 25));
+  }
+}
+
+/* ---------- RawBT (cadangan) ---------- */
+
+export function cetakRawBT(data: Uint8Array) {
+  let biner = "";
+  data.forEach((b) => (biner += String.fromCharCode(b)));
+  const b64 = btoa(biner);
+  window.location.href = `intent:base64,${b64}#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end;`;
+}
+
+export async function cetak(data: Uint8Array) {
+  if (bluetoothTersedia()) {
+    await cetakBluetooth(data);
+    return "bluetooth" as const;
+  }
+  cetakRawBT(data);
+  return "rawbt" as const;
+}

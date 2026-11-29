@@ -1,26 +1,148 @@
 @import "tailwindcss";
 
+/*
+  Warna diambil dari spanduk toko: biru tua dengan tulisan putih.
+  brand  = biru Mecca (tombol utama, header)
+  accent = kuning hangat, hanya untuk hal yang butuh perhatian (belum lunas, siap diambil)
+  Warna status (hijau/merah) dipakai hanya untuk status nyata.
+*/
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --bg: #eef3fa;
+  --surface: #ffffff;
+  --surface-2: #e3ebf6;
+  --ink: #0f1b2d;
+  --muted: #4a5a70;
+  --line: #cfdbea;
+  --brand: #0b4da2;
+  --brand-strong: #083a7a;
+  --brand-soft: #dbe8fb;
+  --on-brand: #ffffff;
+  --accent: #f2b233;
+  --accent-soft: #fdf0d2;
+  --on-accent: #3a2600;
+  --ok: #17703f;
+  --ok-soft: #dcf2e4;
+  --danger: #b42318;
+  --danger-soft: #fbe3e0;
+  color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --bg: #0a1220;
+    --surface: #111c2e;
+    --surface-2: #18263c;
+    --ink: #e8eef7;
+    --muted: #a3b2c7;
+    --line: #26364e;
+    --brand: #4f8fe6;
+    --brand-strong: #7aabf0;
+    --brand-soft: #16305a;
+    --on-brand: #06142a;
+    --accent: #f2b233;
+    --accent-soft: #3a2c0e;
+    --on-accent: #fff3d6;
+    --ok: #5fd08e;
+    --ok-soft: #0f2e1d;
+    --danger: #ff8a7f;
+    --danger-soft: #3a1512;
+    color-scheme: dark;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
+  --color-brand-soft: var(--brand-soft);
+  --color-on-brand: var(--on-brand);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --font-sans: var(--font-jakarta);
+  --font-script: var(--font-script);
+}
+
+@layer base {
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  a[href],
+  button:not(:disabled),
+  summary,
+  select,
+  label[for],
+  [role="button"],
+  [role="tab"],
+  [role="switch"],
+  input[type="checkbox"],
+  input[type="radio"] {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  input:disabled,
+  select:disabled {
+    cursor: not-allowed;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--brand);
+    outline-offset: 2px;
+  }
+
+  input,
+  select,
+  textarea {
+    font-size: 16px; /* mencegah zoom otomatis di HP */
+  }
+}
+
+@utility field {
+  @apply w-full rounded-lg border border-line bg-surface px-3 py-2.5 text-ink placeholder:text-muted;
+  &:focus {
+    @apply border-brand outline-none ring-2 ring-brand/30;
+  }
+}
+@utility label {
+  @apply mb-1 block text-sm font-semibold text-ink;
+}
+@utility btn {
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-[15px] font-semibold transition-colors disabled:opacity-50;
+}
+@utility btn-primary {
+  @apply btn bg-brand text-on-brand hover:bg-brand-strong active:bg-brand-strong;
+}
+@utility btn-soft {
+  @apply btn bg-brand-soft text-brand-strong hover:bg-line active:bg-line;
+}
+@utility btn-line {
+  @apply btn border border-line bg-surface text-ink hover:bg-surface-2 active:bg-surface-2;
+}
+@utility btn-danger {
+  @apply btn bg-danger-soft text-danger hover:bg-danger hover:text-surface;
+}
+@utility card {
+  @apply rounded-xl border border-line bg-surface;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

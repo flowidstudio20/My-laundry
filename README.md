@@ -19,3 +19,12 @@ npm run dev
 ```
 
 3. Buka http://localhost:3000
+
+## Aplikasi admin (tahap 3)
+
+- Buka `/masuk` di Chrome Android. Akun baru selalu nonaktif sampai pemilik mengaktifkannya di **Lainnya → Akun karyawan**.
+- Akun pemilik pertama diaktifkan sekali lewat SQL setelah mendaftar:
+  `update profil set peran = 'pemilik', aktif = true where id = (select id from auth.users where email = '<email pemilik>');`
+- Pasang ke layar utama: menu Chrome → **Tambahkan ke layar utama**.
+- Printer: **Lainnya → Printer**, sambungkan `RPP02N` lewat Bluetooth. Bila gagal, pasang RawBT sebagai cadangan.
+- Ikon aplikasi (`src/lib/ikon/gambar.tsx`) masih sementara, ganti dengan logo asli.

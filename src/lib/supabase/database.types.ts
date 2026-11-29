@@ -428,6 +428,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      buat_nota: { Args: { p_item: Json; p_nota: Json }; Returns: number }
       cari_nota: { Args: { p_hp4: string; p_kode: string }; Returns: string }
       cek_nota: { Args: { p_token: string }; Returns: Json }
       laporan_pendapatan: {
