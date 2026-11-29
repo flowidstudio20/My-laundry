@@ -6,6 +6,7 @@ import { KhususPemilik } from "@/components/khusus-pemilik";
 import { Kepala, Toast } from "@/components/ui";
 import { normalWa, pesanError, tampilWa, waValid } from "@/lib/format";
 import { TEMPLATE_WA } from "@/lib/wa";
+import { segarkanWebsite } from "@/app/actions";
 import type { Tables } from "@/lib/supabase/database.types";
 
 const HARI = ["senin", "selasa", "rabu", "kamis", "jumat", "sabtu", "minggu"] as const;
@@ -65,6 +66,7 @@ function Pengaturan() {
       .eq("id", 1);
     setProses(false);
     if (error) return setToast({ jenis: "galat", teks: pesanError(error) });
+    segarkanWebsite().catch(() => {});
     await muat();
     setToast({ jenis: "ok", teks: "Pengaturan disimpan" });
   }
@@ -81,6 +83,7 @@ function Pengaturan() {
     setQris(false);
     const err = up.error ?? upd?.error;
     if (err) return setToast({ jenis: "galat", teks: pesanError(err) });
+    segarkanWebsite().catch(() => {});
     await muat();
     setToast({ jenis: "ok", teks: "Gambar QRIS disimpan" });
   }

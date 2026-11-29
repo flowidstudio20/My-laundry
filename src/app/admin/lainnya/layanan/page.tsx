@@ -5,6 +5,7 @@ import { useSesi } from "@/components/sesi";
 import { KhususPemilik } from "@/components/khusus-pemilik";
 import { Galat, Kepala, Memuat, Saklar, Toast } from "@/components/ui";
 import { LABEL_SATUAN, pesanError, rupiah } from "@/lib/format";
+import { segarkanWebsite } from "@/app/actions";
 import type { Enums, Tables } from "@/lib/supabase/database.types";
 
 type Layanan = Tables<"layanan">;
@@ -125,6 +126,7 @@ function FormLayanan({ layanan, urutan, selesai }: { layanan?: Layanan; urutan?:
       : await supabase.from("layanan").insert({ ...isi, urutan: urutan ?? 99 });
     setProses(false);
     if (error) return setGalat(pesanError(error));
+    segarkanWebsite().catch(() => {});
     selesai(layanan ? "Layanan disimpan" : "Layanan ditambahkan");
   }
 
