@@ -13,7 +13,7 @@ export default function Lainnya() {
       ? [
           { href: "/admin/lainnya/laporan", judul: "Laporan pendapatan", ket: "Harian, mingguan, bulanan" },
           { href: "/admin/lainnya/layanan", judul: "Layanan & harga", ket: "Tambah dan ubah harga" },
-          { href: "/admin/lainnya/akun", judul: "Akun karyawan", ket: "Aktifkan atau matikan akun" },
+          { href: "/admin/lainnya/akun", judul: "Akun karyawan", ket: "Tambah akun, ganti kata sandi, aktif atau nonaktif" },
           { href: "/admin/lainnya/pengaturan", judul: "Pengaturan toko", ket: "Alamat, jam buka, stempel, template WA" },
         ]
       : []),

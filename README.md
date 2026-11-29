@@ -23,7 +23,7 @@ npm run dev
 ## Aplikasi admin (tahap 3)
 
 - Login memakai **nama pengguna**, tanpa email. Di belakang layar `isra` menjadi `isra@meccalaundry.app` (tidak ada email yang dikirim).
-- Buat akun di Supabase: Authentication → Users → Add user, email `<nama>@meccalaundry.app`, centang **Auto Confirm User**.
+- Pemilik menambah akun karyawan dan mengganti kata sandi di **Lainnya → Akun karyawan** (lewat Edge Function `kelola-akun`, kode di `supabase/functions/`).
 - Akun baru selalu nonaktif sampai pemilik mengaktifkannya di **Lainnya → Akun karyawan**. Pemilik pertama diaktifkan lewat SQL:
   `update profil set peran = 'pemilik', aktif = true where id = (select id from auth.users where email = 'admin@meccalaundry.app');`
 - Pasang ke layar utama: menu Chrome → **Tambahkan ke layar utama**.
