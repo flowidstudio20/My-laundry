@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { IkonKembali } from "./ikon";
 import { LABEL_STATUS, type StatusNota } from "@/lib/format";
+import { IlustrasiTahap } from "./publik/ilustrasi";
 
 export function Kepala({
   judul,
@@ -75,9 +76,22 @@ export function Galat({ teks, ulang }: { teks: string; ulang?: () => void }) {
   );
 }
 
-export function Kosong({ judul, teks, aksi }: { judul: string; teks: string; aksi?: React.ReactNode }) {
+export function Kosong({
+  judul,
+  teks,
+  aksi,
+  tahap = "diterima",
+}: {
+  judul: string;
+  teks: string;
+  aksi?: React.ReactNode;
+  tahap?: StatusNota;
+}) {
   return (
     <div className="m-4 grid justify-items-center gap-2 rounded-xl border border-dashed border-line p-6 text-center">
+      <span className="mb-1 grid size-24 place-items-center rounded-full bg-brand">
+        <IlustrasiTahap tahap={tahap} className="size-20" />
+      </span>
       <p className="font-semibold">{judul}</p>
       <p className="text-sm text-muted">{teks}</p>
       {aksi}

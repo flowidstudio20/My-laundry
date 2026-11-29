@@ -52,6 +52,7 @@ export default function DaftarPelanggan() {
       {!baris && !galat && <Memuat />}
       {baris && baris.length === 0 && (
         <Kosong
+          tahap="selesai"
           judul={q ? "Pelanggan tidak ditemukan" : "Belum ada pelanggan"}
           teks={q ? "Coba nama atau nomor lain." : "Pelanggan otomatis tersimpan saat kamu membuat nota pertama mereka."}
           aksi={!q && <Link href="/admin/nota/baru" className="btn-primary mt-2">Buat nota baru</Link>}

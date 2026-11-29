@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { emailAkun } from "@/lib/akun";
+import { IlustrasiHero } from "@/components/publik/ilustrasi";
 
 export default function MasukPage() {
   const [nama, setNama] = useState("");
@@ -32,9 +33,10 @@ export default function MasukPage() {
   }
 
   return (
-    <main className="min-h-dvh bg-brand">
+    <main className="min-h-dvh bg-[linear-gradient(160deg,#0b4da2_0%,#083a7a_100%)]">
       <div className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center px-4 py-10">
-        <header className="mb-8 text-center text-on-brand">
+        <IlustrasiHero className="mx-auto mb-2 w-52" />
+        <header className="mb-8 text-center text-white">
           <h1 className="font-script text-5xl leading-tight">Mecca Laundry</h1>
           <p className="mt-1 text-sm opacity-90">Aplikasi kasir dan cucian</p>
         </header>

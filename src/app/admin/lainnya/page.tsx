@@ -3,18 +3,20 @@
 import Link from "next/link";
 import { useSesi } from "@/components/sesi";
 import { Kepala } from "@/components/ui";
+import { IkonCetak, IkonGrafik, IkonOrang, IkonTag, IkonToko } from "@/components/ikon";
+import { IkonMotor } from "@/components/publik/ikon-laundry";
 
 export default function Lainnya() {
   const { supabase, profil, pemilik } = useSesi();
   const menu = [
-    { href: "/admin/lainnya/pesanan", judul: "Pesanan antar-jemput", ket: "Pesanan dari website" },
-    { href: "/admin/lainnya/printer", judul: "Printer", ket: "Sambungkan RPP02N dan tes cetak" },
+    { href: "/admin/lainnya/pesanan", judul: "Pesanan antar-jemput", ket: "Pesanan dari website", Ikon: IkonMotor },
+    { href: "/admin/lainnya/printer", judul: "Printer", ket: "Sambungkan RPP02N dan tes cetak", Ikon: IkonCetak },
     ...(pemilik
       ? [
-          { href: "/admin/lainnya/laporan", judul: "Laporan pendapatan", ket: "Harian, mingguan, bulanan" },
-          { href: "/admin/lainnya/layanan", judul: "Layanan & harga", ket: "Tambah dan ubah harga" },
-          { href: "/admin/lainnya/akun", judul: "Akun karyawan", ket: "Tambah akun, ganti kata sandi, aktif atau nonaktif" },
-          { href: "/admin/lainnya/pengaturan", judul: "Pengaturan toko", ket: "Alamat, jam buka, stempel, template WA" },
+          { href: "/admin/lainnya/laporan", judul: "Laporan pendapatan", ket: "Harian, mingguan, bulanan", Ikon: IkonGrafik },
+          { href: "/admin/lainnya/layanan", judul: "Layanan & harga", ket: "Tambah dan ubah harga", Ikon: IkonTag },
+          { href: "/admin/lainnya/akun", judul: "Akun karyawan", ket: "Tambah akun, ganti kata sandi, aktif atau nonaktif", Ikon: IkonOrang },
+          { href: "/admin/lainnya/pengaturan", judul: "Pengaturan toko", ket: "Alamat, jam buka, stempel, template WA", Ikon: IkonToko },
         ]
       : []),
   ];
@@ -38,7 +40,10 @@ export default function Lainnya() {
             {menu.map((m) => (
               <li key={m.href}>
                 <Link href={m.href} className="flex min-h-16 items-center justify-between gap-3 px-4 py-3 hover:bg-surface-2">
-                  <span>
+                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand">
+                    <m.Ikon className="size-5" />
+                  </span>
+                  <span className="min-w-0 flex-1">
                     <span className="block font-semibold">{m.judul}</span>
                     <span className="text-sm text-muted">{m.ket}</span>
                   </span>

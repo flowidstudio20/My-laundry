@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useSesi } from "@/components/sesi";
 import { IkonTambah } from "@/components/ikon";
+import { IlustrasiHero } from "@/components/publik/ilustrasi";
 import { ChipBayar, Galat, Memuat } from "@/components/ui";
 import { ALUR_STATUS, LABEL_STATUS, awalHariIni, hariIni, hariLalu, rupiah, tanggal } from "@/lib/format";
 
@@ -68,14 +69,19 @@ export default function Beranda() {
 
   return (
     <main>
-      <header className="bg-brand px-4 pb-6 pt-5 text-on-brand">
-        <p className="font-script text-3xl leading-none">Mecca Laundry</p>
-        <p className="mt-2 text-sm opacity-90">
-          Halo {profil?.nama}, {tanggal(new Date().toISOString())}
-        </p>
+      <header className="bg-[linear-gradient(160deg,#0b4da2_0%,#083a7a_100%)] px-4 pb-6 pt-5 text-white">
+        <div className="flex items-center gap-3">
+          <div className="min-w-0 flex-1">
+            <p className="font-script text-3xl leading-none">Mecca Laundry</p>
+            <p className="mt-2 text-sm opacity-90">
+              Halo {profil?.nama}, {tanggal(new Date().toISOString())}
+            </p>
+          </div>
+          <IlustrasiHero className="w-28 shrink-0" />
+        </div>
         <Link
           href="/admin/nota/baru"
-          className="mt-5 flex min-h-14 items-center justify-center gap-2 rounded-xl bg-surface text-lg font-bold text-brand-strong hover:bg-brand-soft"
+          className="mt-5 flex min-h-14 items-center justify-center gap-2 rounded-xl bg-white text-lg font-bold text-[#083a7a] hover:bg-[#dbe8fb]"
         >
           <IkonTambah className="size-6" />
           Buat nota baru

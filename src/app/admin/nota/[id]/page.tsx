@@ -7,6 +7,8 @@ import { useSesi } from "@/components/sesi";
 import { IkonCetak, IkonWa } from "@/components/ikon";
 import { ChipBayar, ChipStatus, Galat, Kepala, Memuat, Toast } from "@/components/ui";
 import { FotoNota } from "@/components/foto-nota";
+import { IlustrasiTahap } from "@/components/publik/ilustrasi";
+import { IkonLayanan } from "@/components/publik/ikon-laundry";
 import {
   ALUR_STATUS,
   LABEL_METODE,
@@ -179,9 +181,15 @@ function DetailNota() {
 
         {nota.status !== "batal" && (
           <section className="card p-4" aria-labelledby="h-status">
-            <h2 id="h-status" className="mb-3 font-bold">
-              Status cucian
-            </h2>
+            <div className="mb-3 flex items-center gap-3">
+              <span className="grid size-14 shrink-0 place-items-center rounded-full bg-brand">
+                <IlustrasiTahap tahap={nota.status} className="size-12" />
+              </span>
+              <h2 id="h-status" className="font-bold">
+                Status cucian
+                <span className="block text-sm font-normal text-muted">Sekarang: {LABEL_STATUS[nota.status]}</span>
+              </h2>
+            </div>
             <ol className="mb-4 grid grid-cols-5 gap-1" aria-label="Tahapan">
               {ALUR_STATUS.map((s, i) => (
                 <li key={s} className="text-center">
@@ -252,8 +260,11 @@ function DetailNota() {
           </h2>
           <ul className="divide-y divide-line">
             {items.map((i) => (
-              <li key={i.id} className="flex items-baseline justify-between gap-3 px-4 py-3">
-                <span className="min-w-0">
+              <li key={i.id} className="flex items-center justify-between gap-3 px-4 py-3">
+                <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-brand-soft text-brand">
+                  <IkonLayanan nama={i.nama_layanan} className="size-5" />
+                </span>
+                <span className="min-w-0 flex-1">
                   <span className="block font-semibold">{i.nama_layanan}</span>
                   <span className="text-sm text-muted tabular-nums">
                     {angka(Number(i.jumlah))} {LABEL_SATUAN[i.satuan]} × {rupiah(i.harga)}

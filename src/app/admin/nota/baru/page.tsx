@@ -4,6 +4,7 @@ import { Suspense, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useSesi } from "@/components/sesi";
 import { Galat, Kepala, Memuat, Saklar } from "@/components/ui";
+import { IkonLayanan } from "@/components/publik/ikon-laundry";
 import { LABEL_METODE, LABEL_SATUAN, normalWa, pesanError, rupiah, tampilWa, waValid } from "@/lib/format";
 import type { Enums, Tables } from "@/lib/supabase/database.types";
 
@@ -188,7 +189,10 @@ function NotaBaru() {
                 const kg = l.satuan !== "pcs";
                 const j = Number(nilai.replace(",", ".")) || 0;
                 return (
-                  <li key={l.id} className={`flex items-center gap-3 rounded-lg border p-2 pl-3 ${j > 0 ? "border-brand bg-brand-soft" : "border-line"}`}>
+                  <li key={l.id} className={`flex items-center gap-3 rounded-lg border p-2 ${j > 0 ? "border-brand bg-brand-soft" : "border-line"}`}>
+                    <span className={`grid size-10 shrink-0 place-items-center rounded-lg ${j > 0 ? "bg-brand text-on-brand" : "bg-brand-soft text-brand"}`}>
+                      <IkonLayanan nama={l.nama} className="size-5" />
+                    </span>
                     <label htmlFor={`l-${l.id}`} className="min-w-0 flex-1">
                       <span className="block font-semibold leading-tight">{l.nama}</span>
                       <span className="text-sm text-muted">

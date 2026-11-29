@@ -96,6 +96,7 @@ export default function Cucian() {
       {!semua && !galat && <Memuat />}
       {semua && daftar.length === 0 && (
         <Kosong
+          tahap={tab}
           judul={`Tidak ada cucian ${LABEL_STATUS[tab].toLowerCase()}`}
           teks={tab === "diterima" ? "Cucian dari nota baru masuk ke sini." : "Pindahkan cucian dari tahap sebelumnya."}
         />

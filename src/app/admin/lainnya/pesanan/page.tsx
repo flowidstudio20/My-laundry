@@ -47,7 +47,7 @@ export default function Pesanan() {
       {galat && <Galat teks={galat} ulang={muat} />}
       {!data && !galat && <Memuat />}
       {data && data.length === 0 && (
-        <Kosong judul="Tidak ada pesanan" teks="Pesanan antar-jemput dari halaman website akan muncul di sini. Halaman pesan untuk pelanggan dibuat di tahap website." />
+        <Kosong judul="Tidak ada pesanan" teks="Pesanan dari halaman Pesan antar-jemput di website akan muncul di sini." />
       )}
       {data && data.length > 0 && (
         <ul className="grid gap-3 p-4">

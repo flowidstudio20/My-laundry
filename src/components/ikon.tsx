@@ -66,3 +66,21 @@ export const IkonScan = ({ className }: P) => (
     <path d="M3 3h7v3H6v4H3zm11 0h7v7h-3V6h-4zM3 14h3v4h4v3H3zm15 0h3v7h-7v-3h4zM7 10.5h10v3H7z" />
   </svg>
 );
+
+export const IkonGrafik = ({ className }: P) => (
+  <svg {...dasar(className)}>
+    <path d="M3 3h2v16h16v2H3zm4 9h3v6H7zm5-5h3v11h-3zm5 3h3v8h-3z" />
+  </svg>
+);
+
+export const IkonTag = ({ className }: P) => (
+  <svg {...dasar(className)}>
+    <path d="M3 3h8.6l9.7 9.7a1.5 1.5 0 0 1 0 2.1l-6.5 6.5a1.5 1.5 0 0 1-2.1 0L3 11.6zm4.5 3a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3" />
+  </svg>
+);
+
+export const IkonToko = ({ className }: P) => (
+  <svg {...dasar(className)}>
+    <path d="M4 3h16l2 6c0 1.7-1.3 3-3 3a3 3 0 0 1-2.5-1.3A3 3 0 0 1 14 12a3 3 0 0 1-2-.8 3 3 0 0 1-2 .8 3 3 0 0 1-2.5-1.3A3 3 0 0 1 5 12c-1.7 0-3-1.3-3-3zm0 10.5c.3.1.7.1 1 .1V21h6v-5h2v5h6v-7.4c.3 0 .7 0 1-.1V22H4z" />
+  </svg>
+);
