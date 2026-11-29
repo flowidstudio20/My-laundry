@@ -22,9 +22,10 @@ npm run dev
 
 ## Aplikasi admin (tahap 3)
 
-- Buka `/masuk` di Chrome Android. Akun baru selalu nonaktif sampai pemilik mengaktifkannya di **Lainnya → Akun karyawan**.
-- Akun pemilik pertama diaktifkan sekali lewat SQL setelah mendaftar:
-  `update profil set peran = 'pemilik', aktif = true where id = (select id from auth.users where email = '<email pemilik>');`
+- Login memakai **nama pengguna**, tanpa email. Di belakang layar `isra` menjadi `isra@meccalaundry.app` (tidak ada email yang dikirim).
+- Buat akun di Supabase: Authentication → Users → Add user, email `<nama>@meccalaundry.app`, centang **Auto Confirm User**.
+- Akun baru selalu nonaktif sampai pemilik mengaktifkannya di **Lainnya → Akun karyawan**. Pemilik pertama diaktifkan lewat SQL:
+  `update profil set peran = 'pemilik', aktif = true where id = (select id from auth.users where email = 'admin@meccalaundry.app');`
 - Pasang ke layar utama: menu Chrome → **Tambahkan ke layar utama**.
 - Printer: **Lainnya → Printer**, sambungkan `RPP02N` lewat Bluetooth. Bila gagal, pasang RawBT sebagai cadangan.
 - Ikon aplikasi (`src/lib/ikon/gambar.tsx`) masih sementara, ganti dengan logo asli.

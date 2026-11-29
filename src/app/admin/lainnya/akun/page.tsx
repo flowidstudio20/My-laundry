@@ -5,6 +5,7 @@ import { useSesi } from "@/components/sesi";
 import { KhususPemilik } from "@/components/khusus-pemilik";
 import { Galat, Kepala, Memuat, Saklar } from "@/components/ui";
 import { pesanError, tanggal } from "@/lib/format";
+import { DOMAIN_AKUN } from "@/lib/akun";
 import type { Tables } from "@/lib/supabase/database.types";
 
 export default function Halaman() {
@@ -44,7 +45,7 @@ function Akun() {
         <div className="rounded-lg bg-surface-2 p-3 text-sm">
           <p className="font-semibold">Cara menambah karyawan</p>
           <p className="mt-1 text-muted">
-            Minta karyawan membuka halaman <b className="text-ink">/masuk</b> di HP-nya, pilih Daftar akun baru, lalu isi nama, email, dan kata sandi sendiri. Setelah itu akunnya muncul di sini dan bisa kamu aktifkan.
+            Buka dashboard Supabase, menu Authentication, Users, lalu Add user. Isi email dengan nama pengguna ditambah <b className="text-ink">@{DOMAIN_AKUN}</b> (misal isra@{DOMAIN_AKUN}), ketik kata sandinya, dan centang Auto Confirm User. Akunnya lalu muncul di sini dan bisa kamu aktifkan. Karyawan masuk cukup dengan nama pengguna, misal <b className="text-ink">isra</b>.
           </p>
         </div>
         {galat && <Galat teks={galat} ulang={muat} />}
