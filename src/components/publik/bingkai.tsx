@@ -26,6 +26,15 @@ export function KepalaPublik({ toko, gelap = false }: { toko: DataPublik["toko"]
             Cek cucian
           </Link>
         </nav>
+        {/* Pintu masuk untuk pemilik dan karyawan ke aplikasi kasir. */}
+        <Link
+          href="/admin"
+          className={`inline-flex min-h-11 items-center rounded-lg border-2 px-3 text-sm font-bold ${
+            gelap ? "border-white/70 text-white hover:bg-white/10" : "border-line text-ink hover:bg-surface-2"
+          }`}
+        >
+          Masuk
+        </Link>
         <a
           href={`https://wa.me/${toko.no_wa}`}
           target="_blank"
