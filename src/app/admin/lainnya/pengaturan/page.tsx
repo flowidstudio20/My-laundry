@@ -35,6 +35,7 @@ function Pengaturan() {
     gratis_antar_km: String(p.gratis_antar_km),
     ongkir_per_km: String(p.ongkir_per_km),
   });
+  const [ketentuan, setKetentuan] = useState(p.ketentuan_nota ?? "");
   const [jam, setJam] = useState<Jam>((p.jam_buka ?? {}) as Jam);
   const [template, setTemplate] = useState<Record<string, string>>((p.template_wa ?? {}) as Record<string, string>);
   const [proses, setProses] = useState(false);
@@ -62,6 +63,7 @@ function Pengaturan() {
         ongkir_per_km: Number(isi.ongkir_per_km) || 0,
         jam_buka: jam,
         template_wa: template,
+        ketentuan_nota: ketentuan.trim(),
       })
       .eq("id", 1);
     setProses(false);
@@ -110,6 +112,15 @@ function Pengaturan() {
           {teks("no_wa", "Nomor WA toko", { mode: "tel" })}
           {teks("link_maps", "Link Google Maps", { mode: "url" })}
           {teks("link_ulasan", "Link ulasan Google", { mode: "url", ket: "Dari Google Business Profile, menu Minta ulasan. Kosong = pakai link Maps." })}
+        </section>
+
+        <section className="card grid gap-3 p-4" aria-labelledby="h-ketentuan">
+          <h2 id="h-ketentuan" className="font-bold">Ketentuan di nota</h2>
+          <div>
+            <label htmlFor="ketentuan" className="label">Dicetak di struk dan tampil di halaman status cucian</label>
+            <textarea id="ketentuan" rows={3} maxLength={400} className="field text-sm" value={ketentuan} onChange={(e) => setKetentuan(e.target.value)} placeholder="Kosongkan kalau tidak ingin dicetak" />
+            <p className="mt-1 text-xs text-muted">{ketentuan.length}/400 karakter. Semakin pendek, semakin hemat kertas.</p>
+          </div>
         </section>
 
         <section className="card grid gap-3 p-4" aria-labelledby="h-jam">

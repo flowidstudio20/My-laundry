@@ -258,6 +258,7 @@ export type Database = {
           hadiah_stempel: string
           id: number
           jam_buka: Json
+          ketentuan_nota: string
           lat: number | null
           link_maps: string
           link_ulasan: string
@@ -277,6 +278,7 @@ export type Database = {
           hadiah_stempel?: string
           id?: number
           jam_buka?: Json
+          ketentuan_nota?: string
           lat?: number | null
           link_maps?: string
           link_ulasan?: string
@@ -296,6 +298,7 @@ export type Database = {
           hadiah_stempel?: string
           id?: number
           jam_buka?: Json
+          ketentuan_nota?: string
           lat?: number | null
           link_maps?: string
           link_ulasan?: string

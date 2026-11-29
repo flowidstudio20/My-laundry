@@ -216,6 +216,7 @@ export function strukNota(d: {
       s.paragraf(`Cek status: ${linkNota(nota.token)}`);
     }
     s.baris("Terima kasih").baris(`Stempel: ${pelanggan.stempel}/${pengaturan.target_stempel}`);
+    if (pengaturan.ketentuan_nota) s.garis().paragraf(pengaturan.ketentuan_nota);
     // Beri ruang kosong supaya baris terakhir tidak jatuh di pisau sobek printer.
     s.feed(6);
   }

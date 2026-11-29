@@ -40,7 +40,9 @@ export function StatusNota({
   targetStempel,
   hadiah,
   qrisUrl,
+  ketentuan,
 }: {
+  ketentuan?: string;
   noWaToko: string;
   targetStempel: number;
   hadiah: string;
@@ -200,6 +202,11 @@ export function StatusNota({
         <a href={tanyaWa} target="_blank" rel="noopener" className="btn-line"><IkonWa className="size-5" /> Tanya lewat WA</a>
         <button className="btn-line" onClick={muat}>Perbarui status</button>
       </div>
+      {ketentuan && (
+        <p className="rounded-lg border border-line bg-surface p-3 text-sm">
+          <b>Ketentuan:</b> {ketentuan}
+        </p>
+      )}
       <p className="text-center text-xs text-muted">Nota dibuat {tanggal(data.dibuat_pada, { jam: true })}. Simpan link ini untuk cek lagi nanti.</p>
     </div>
   );
