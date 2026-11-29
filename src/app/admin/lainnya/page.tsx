@@ -3,17 +3,19 @@
 import Link from "next/link";
 import { useSesi } from "@/components/sesi";
 import { Kepala } from "@/components/ui";
-import { IkonCetak, IkonGrafik, IkonOrang, IkonTag, IkonToko } from "@/components/ikon";
-import { IkonMotor } from "@/components/publik/ikon-laundry";
+import { IkonCetak, IkonGrafik, IkonNota, IkonOrang, IkonTag, IkonToko } from "@/components/ikon";
+import { IkonDompet, IkonMotor } from "@/components/publik/ikon-laundry";
 
 export default function Lainnya() {
   const { supabase, profil, pemilik } = useSesi();
   const menu = [
+    { href: "/admin/lainnya/kasir", judul: "Tutup kasir", ket: "Cocokkan uang di laci setiap malam", Ikon: IkonDompet },
+    { href: "/admin/lainnya/pengeluaran", judul: "Pengeluaran", ket: "Catat belanja deterjen, plastik, listrik", Ikon: IkonNota },
     { href: "/admin/lainnya/pesanan", judul: "Pesanan antar-jemput", ket: "Pesanan dari website", Ikon: IkonMotor },
     { href: "/admin/lainnya/printer", judul: "Printer", ket: "Sambungkan RPP02N dan tes cetak", Ikon: IkonCetak },
     ...(pemilik
       ? [
-          { href: "/admin/lainnya/laporan", judul: "Laporan pendapatan", ket: "Harian, mingguan, bulanan", Ikon: IkonGrafik },
+          { href: "/admin/lainnya/laporan", judul: "Laporan & laba", ket: "Uang masuk, pengeluaran, laba bersih", Ikon: IkonGrafik },
           { href: "/admin/lainnya/layanan", judul: "Layanan & harga", ket: "Tambah dan ubah harga", Ikon: IkonTag },
           { href: "/admin/lainnya/akun", judul: "Akun karyawan", ket: "Tambah akun, ganti kata sandi, aktif atau nonaktif", Ikon: IkonOrang },
           { href: "/admin/lainnya/pengaturan", judul: "Pengaturan toko", ket: "Alamat, jam buka, stempel, template WA", Ikon: IkonToko },

@@ -71,6 +71,7 @@ export type Database = {
           antar: boolean
           catatan: string
           dibayar_pada: string | null
+          dibayar_oleh: string | null
           dibuat_oleh: string | null
           dibuat_pada: string
           diperbarui_pada: string
@@ -95,6 +96,7 @@ export type Database = {
           antar?: boolean
           catatan?: string
           dibayar_pada?: string | null
+          dibayar_oleh?: string | null
           dibuat_oleh?: string | null
           dibuat_pada?: string
           diperbarui_pada?: string
@@ -119,6 +121,7 @@ export type Database = {
           antar?: boolean
           catatan?: string
           dibayar_pada?: string | null
+          dibayar_oleh?: string | null
           dibuat_oleh?: string | null
           dibuat_pada?: string
           diperbarui_pada?: string
@@ -307,6 +310,57 @@ export type Database = {
         }
         Relationships: []
       }
+      pengeluaran: {
+        Row: {
+          dibuat_oleh: string | null
+          dibuat_pada: string
+          id: number
+          jumlah: number
+          kategori: string
+          keterangan: string
+          metode_bayar: Database["public"]["Enums"]["metode_bayar"]
+          tanggal: string
+        }
+        Insert: {
+          dibuat_oleh?: string | null
+          dibuat_pada?: string
+          id?: never
+          jumlah: number
+          kategori: string
+          keterangan?: string
+          metode_bayar?: Database["public"]["Enums"]["metode_bayar"]
+          tanggal?: string
+        }
+        Update: {
+          dibuat_oleh?: string | null
+          dibuat_pada?: string
+          id?: never
+          jumlah?: number
+          kategori?: string
+          keterangan?: string
+          metode_bayar?: Database["public"]["Enums"]["metode_bayar"]
+          tanggal?: string
+        }
+        Relationships: []
+      }
+      tutup_kasir: {
+        Row: {
+          catatan: string
+          dibuat_oleh: string | null
+          dibuat_pada: string
+          dihitung: number
+          id: number
+          modal_awal: number
+          pengeluaran_tunai: number
+          selisih: number | null
+          seharusnya: number
+          tanggal: string
+          tunai_masuk: number
+        }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
       pesanan: {
         Row: {
           alamat: string
@@ -431,6 +485,24 @@ export type Database = {
       buat_nota: { Args: { p_item: Json; p_nota: Json }; Returns: number }
       cari_nota: { Args: { p_hp4: string; p_kode: string }; Returns: string }
       cek_nota: { Args: { p_token: string }; Returns: Json }
+      laporan_laba: {
+        Args: { p_dari: string; p_sampai: string }
+        Returns: { keluar: number; masuk: number; tanggal: string }[]
+      }
+      rekap_kasir: {
+        Args: { p_tanggal: string }
+        Returns: {
+          jumlah_nota: number
+          metode: Database["public"]["Enums"]["metode_bayar"]
+          nama: string
+          penerima: string | null
+          total: number
+        }[]
+      }
+      simpan_tutup_kasir: {
+        Args: { p_catatan: string; p_dihitung: number; p_modal: number; p_tanggal: string }
+        Returns: Database["public"]["Tables"]["tutup_kasir"]["Row"]
+      }
       laporan_pendapatan: {
         Args: { p_dari: string; p_sampai: string }
         Returns: {

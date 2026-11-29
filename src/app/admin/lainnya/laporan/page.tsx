@@ -1,33 +1,15 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useSesi } from "@/components/sesi";
 import { KhususPemilik } from "@/components/khusus-pemilik";
 import { Galat, Kepala, Memuat } from "@/components/ui";
-import { hariIni, rupiah, tanggal } from "@/lib/format";
+import { rupiah, tanggal } from "@/lib/format";
+import { RENTANG, batasRentang, isoTanggal, type Rentang } from "@/lib/kasir";
 
-type Baris = { tanggal: string; jumlah_nota: number; pendapatan: number; belum_dibayar: number };
-
-const RENTANG = [
-  { k: "hari", label: "Hari ini" },
-  { k: "7", label: "7 hari" },
-  { k: "bulan", label: "Bulan ini" },
-  { k: "lalu", label: "Bulan lalu" },
-] as const;
-type Rentang = (typeof RENTANG)[number]["k"];
-
-function batas(r: Rentang): [string, string] {
-  const kini = hariIni();
-  const [y, m] = kini.split("-").map(Number);
-  const pad = (n: number) => String(n).padStart(2, "0");
-  if (r === "hari") return [kini, kini];
-  if (r === "7") return [hariIni(-6), kini];
-  if (r === "bulan") return [`${y}-${pad(m)}-01`, kini];
-  const ly = m === 1 ? y - 1 : y;
-  const lm = m === 1 ? 12 : m - 1;
-  const akhir = new Date(Date.UTC(ly, lm, 0)).getUTCDate();
-  return [`${ly}-${pad(lm)}-01`, `${ly}-${pad(lm)}-${pad(akhir)}`];
-}
+type Hari = { tanggal: string; masuk: number; keluar: number };
+type Nota = { jumlah: number; belum: number };
 
 export default function Halaman() {
   return (
@@ -39,17 +21,25 @@ export default function Halaman() {
 
 function Laporan() {
   const { supabase } = useSesi();
-  const [r, setR] = useState<Rentang>("7");
-  const [data, setData] = useState<Baris[] | null>(null);
+  const [r, setR] = useState<Rentang>("bulan");
+  const [hari, setHari] = useState<Hari[] | null>(null);
+  const [nota, setNota] = useState<Nota | null>(null);
   const [galat, setGalat] = useState("");
 
   const muat = useCallback(async () => {
-    setData(null);
-    const [dari, sampai] = batas(r);
-    const { data, error } = await supabase.rpc("laporan_pendapatan", { p_dari: dari, p_sampai: sampai });
-    if (error) return setGalat(error.message);
+    setHari(null);
+    const [dari, sampai] = batasRentang(r);
+    const [laba, pend] = await Promise.all([
+      supabase.rpc("laporan_laba", { p_dari: dari, p_sampai: sampai }),
+      supabase.rpc("laporan_pendapatan", { p_dari: dari, p_sampai: sampai }),
+    ]);
+    const err = laba.error ?? pend.error;
+    if (err) return setGalat(err.message);
     setGalat("");
-    setData(data);
+    setHari((laba.data ?? []).map((x) => ({ tanggal: x.tanggal, masuk: Number(x.masuk), keluar: Number(x.keluar) })));
+    setNota(
+      (pend.data ?? []).reduce((a, b) => ({ jumlah: a.jumlah + Number(b.jumlah_nota), belum: a.belum + Number(b.belum_dibayar) }), { jumlah: 0, belum: 0 }),
+    );
   }, [r, supabase]);
 
   useEffect(() => {
@@ -57,16 +47,15 @@ function Laporan() {
     muat();
   }, [muat]);
 
-  const total = (data ?? []).reduce(
-    (a, b) => ({ nota: a.nota + b.jumlah_nota, masuk: a.masuk + b.pendapatan, belum: a.belum + b.belum_dibayar }),
-    { nota: 0, masuk: 0, belum: 0 },
-  );
-  const puncak = Math.max(1, ...(data ?? []).map((b) => b.pendapatan + b.belum_dibayar));
+  const masuk = (hari ?? []).reduce((s, h) => s + h.masuk, 0);
+  const keluar = (hari ?? []).reduce((s, h) => s + h.keluar, 0);
+  const laba = masuk - keluar;
+  const puncak = Math.max(1, ...(hari ?? []).map((h) => Math.max(h.masuk, h.keluar)));
 
   return (
     <main className="pb-6">
-      <Kepala judul="Laporan pendapatan" kembali="/admin/lainnya" />
-      <div className="-mx-0 flex gap-2 overflow-x-auto p-4 pb-0" role="group" aria-label="Pilih rentang">
+      <Kepala judul="Laporan & laba" kembali="/admin/lainnya" />
+      <div className="flex gap-2 overflow-x-auto p-4 pb-0" role="group" aria-label="Pilih rentang">
         {RENTANG.map((x) => (
           <button key={x.k} aria-pressed={r === x.k} onClick={() => setR(x.k)} className={`${r === x.k ? "btn-primary" : "btn-line"} min-h-10 shrink-0 text-sm`}>
             {x.label}
@@ -74,45 +63,69 @@ function Laporan() {
         ))}
       </div>
       {galat && <Galat teks={galat} ulang={muat} />}
-      {!data && !galat && <Memuat />}
-      {data && (
+      {!hari && !galat && <Memuat />}
+      {hari && nota && (
         <div className="grid gap-4 p-4">
-          <section className="card p-4" aria-label="Ringkasan">
-            <p className="text-sm text-muted">Pendapatan dari nota lunas</p>
-            <p className="text-3xl font-extrabold tabular-nums">{rupiah(total.masuk)}</p>
+          <section className="card p-4" aria-label="Laba">
+            <p className="text-sm text-muted">Laba bersih</p>
+            <p className={`text-3xl font-extrabold tabular-nums ${laba < 0 ? "text-danger" : ""}`}>
+              {laba < 0 ? "-" : ""}
+              {rupiah(Math.abs(laba))}
+            </p>
             <dl className="mt-3 grid grid-cols-2 gap-2">
-              <div className="rounded-lg bg-surface-2 p-2">
-                <dt className="text-xs text-muted">Jumlah nota</dt>
-                <dd className="text-lg font-bold tabular-nums">{total.nota}</dd>
+              <div className="rounded-lg bg-brand-soft p-2">
+                <dt className="text-xs text-brand-strong">Uang masuk</dt>
+                <dd className="text-lg font-bold tabular-nums">{rupiah(masuk)}</dd>
               </div>
-              <div className="rounded-lg bg-accent-soft p-2 text-on-accent">
-                <dt className="text-xs">Belum dibayar</dt>
-                <dd className="text-lg font-bold tabular-nums">{rupiah(total.belum)}</dd>
+              <div className="rounded-lg bg-surface-2 p-2">
+                <dt className="text-xs text-muted">Pengeluaran</dt>
+                <dd className="text-lg font-bold tabular-nums">{rupiah(keluar)}</dd>
               </div>
             </dl>
-            <p className="mt-3 text-xs text-muted">Dihitung dari tanggal nota dibuat. Nota batal tidak dihitung.</p>
+            <Link href="/admin/lainnya/pengeluaran" className="mt-2 inline-block text-sm font-semibold text-brand underline">
+              Lihat rincian pengeluaran
+            </Link>
+            <p className="mt-3 text-xs text-muted">Uang masuk dihitung dari nota yang lunas pada rentang ini, menurut tanggal bayar. Nota batal tidak dihitung.</p>
           </section>
 
-          {data.length === 0 ? (
-            <p className="rounded-lg border border-dashed border-line p-6 text-center text-sm text-muted">Belum ada nota pada rentang ini.</p>
+          <section className="grid grid-cols-2 gap-3" aria-label="Nota">
+            <div className="card p-4">
+              <p className="text-sm text-muted">Nota dibuat</p>
+              <p className="text-2xl font-extrabold tabular-nums">{nota.jumlah}</p>
+            </div>
+            <div className="card bg-accent-soft p-4 text-on-accent">
+              <p className="text-sm">Belum dibayar</p>
+              <p className="text-2xl font-extrabold tabular-nums">{rupiah(nota.belum)}</p>
+            </div>
+          </section>
+
+          {hari.length === 0 ? (
+            <p className="rounded-lg border border-dashed border-line p-6 text-center text-sm text-muted">Belum ada uang masuk atau pengeluaran pada rentang ini.</p>
           ) : (
             <section className="card" aria-labelledby="h-harian">
-              <h2 id="h-harian" className="border-b border-line p-4 font-bold">
-                Pendapatan per hari
-              </h2>
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line p-4">
+                <h2 id="h-harian" className="font-bold">Per hari</h2>
+                <p className="flex gap-3 text-xs text-muted" aria-hidden>
+                  <span className="flex items-center gap-1"><span className="size-2.5 rounded-sm bg-brand" />Masuk</span>
+                  <span className="flex items-center gap-1"><span className="size-2.5 rounded-sm bg-accent" />Keluar</span>
+                </p>
+              </div>
               <ul className="divide-y divide-line">
-                {[...data].reverse().map((b) => (
-                  <li key={b.tanggal} className="grid gap-1 px-4 py-3">
+                {[...hari].reverse().map((h) => (
+                  <li key={h.tanggal} className="grid gap-1.5 px-4 py-3">
                     <div className="flex items-baseline justify-between gap-2">
-                      <span className="font-semibold">{tanggal(`${b.tanggal}T12:00:00+07:00`)}</span>
-                      <span className="font-bold tabular-nums">{rupiah(b.pendapatan)}</span>
+                      <span className="font-semibold">{tanggal(isoTanggal(h.tanggal))}</span>
+                      <span className={`font-bold tabular-nums ${h.masuk - h.keluar < 0 ? "text-danger" : ""}`}>
+                        {h.masuk - h.keluar < 0 ? "-" : ""}
+                        {rupiah(Math.abs(h.masuk - h.keluar))}
+                      </span>
                     </div>
-                    <div className="flex h-2 overflow-hidden rounded-full bg-surface-2" aria-hidden>
-                      <span className="bg-brand" style={{ width: `${(b.pendapatan / puncak) * 100}%` }} />
-                      <span className="bg-accent" style={{ width: `${(b.belum_dibayar / puncak) * 100}%` }} />
+                    <div className="grid gap-1" aria-hidden>
+                      <span className="h-2 rounded-full bg-brand" style={{ width: `${(h.masuk / puncak) * 100}%` }} />
+                      <span className="h-2 rounded-full bg-accent" style={{ width: `${(h.keluar / puncak) * 100}%` }} />
                     </div>
-                    <span className="text-xs text-muted">
-                      {b.jumlah_nota} nota{b.belum_dibayar > 0 && ` · ${rupiah(b.belum_dibayar)} belum dibayar`}
+                    <span className="text-xs text-muted tabular-nums">
+                      Masuk {rupiah(h.masuk)} · keluar {rupiah(h.keluar)}
                     </span>
                   </li>
                 ))}
