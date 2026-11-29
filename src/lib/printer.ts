@@ -196,7 +196,7 @@ export function strukNota(d: {
       s.kiriKanan("Subtotal", uang(subtotal));
       s.kiriKanan("Diskon", "-" + uang(nota.diskon));
     }
-    s.tebal(true).ukuran(1).kiriKanan("TOTAL", "Rp" + uang(nota.total)).ukuran(0).tebal(false);
+    s.tebal(true).ukuran(1).kiriKanan("TOTAL", "Rp" + uang(nota.total)).ukuran(0).tebal(false).baris();
     s.tengah().tebal(true);
     s.baris(
       nota.status_bayar === "lunas"
@@ -212,7 +212,8 @@ export function strukNota(d: {
       s.paragraf(`Cek status: ${linkNota(nota.token)}`);
     }
     s.baris("Terima kasih").baris(`Stempel: ${pelanggan.stempel}/${pengaturan.target_stempel}`);
-    s.feed(4);
+    // Beri ruang kosong supaya baris terakhir tidak jatuh di pisau sobek printer.
+    s.feed(6);
   }
   return s.bytes();
 }
@@ -224,7 +225,7 @@ export function strukLabel(d: { nota: Nota; pelanggan: Pelanggan }) {
   if (d.nota.rak) s.baris(`Rak ${d.nota.rak}`);
   if (d.nota.estimasi_selesai) s.baris(`Selesai ${waktu(d.nota.estimasi_selesai)}`);
   if (d.nota.express) s.tebal(true).baris("EXPRESS").tebal(false);
-  return s.feed(4).bytes();
+  return s.feed(6).bytes();
 }
 
 export function strukTes() {
@@ -241,7 +242,7 @@ export function strukTes() {
     .garis()
     .kiriKanan("Kiri", "Kanan")
     .garis("=")
-    .feed(4)
+    .feed(6)
     .bytes();
 }
 
@@ -340,7 +341,18 @@ const tidur = (ms: number) => new Promise((r) => setTimeout(r, ms));
 export async function cetakBluetooth(data: Uint8Array) {
   await pastikanTersambung();
   const { potong, jeda } = ATURAN[opsiCetak().kecepatan];
+  // Printer butuh jeda setelah tersambung dan setelah perintah reset (ESC @);
+  // tanpa jeda ini, beberapa byte pertama hilang dan judul struk tercetak rusak.
+  await tidur(400);
   let i = 0;
+  if (data[0] === 0x1b && data[1] === 0x40) {
+    const k = tulis!;
+    const reset = data.slice(0, 2);
+    if (k.properties.write) await k.writeValueWithResponse(reset);
+    else await k.writeValueWithoutResponse(reset);
+    await tidur(300);
+    i = 2;
+  }
   let ulang = 0;
   while (i < data.length) {
     const bagian = data.slice(i, i + potong);
