@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans, Yellowtail } from "next/font/google";
 import "./globals.css";
+import { situsUrl } from "@/lib/publik";
 
 // Plus Jakarta Sans: huruf buatan desainer Jakarta, angka jelas untuk harga dan nota.
 const jakarta = Plus_Jakarta_Sans({
@@ -16,6 +17,7 @@ const script = Yellowtail({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(situsUrl()),
   title: {
     default: "Mecca Laundry",
     template: "%s · Mecca Laundry",
