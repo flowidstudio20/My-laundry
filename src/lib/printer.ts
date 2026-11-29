@@ -327,8 +327,8 @@ async function pastikanTersambung() {
 
 const ATURAN: Record<Kecepatan, { potong: number; jeda: number }> = {
   pelan: { potong: 20, jeda: 20 },
-  sedang: { potong: 50, jeda: 25 },
-  cepat: { potong: 100, jeda: 30 },
+  sedang: { potong: 60, jeda: 25 },
+  cepat: { potong: 120, jeda: 30 },
 };
 
 const tidur = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -347,11 +347,15 @@ export async function cetakBluetooth(data: Uint8Array) {
     try {
       const k = tulis!;
       // Tulis dengan balasan bila didukung: printer memberi tanda siap sebelum potongan berikutnya.
-      if (k.properties.write) await k.writeValueWithResponse(bagian);
-      else await k.writeValueWithoutResponse(bagian);
+      // Balasan printer sudah menahan laju, jadi jeda hanya dipakai saat menulis tanpa balasan.
+      if (k.properties.write) {
+        await k.writeValueWithResponse(bagian);
+      } else {
+        await k.writeValueWithoutResponse(bagian);
+        await tidur(jeda);
+      }
       i += bagian.length;
       ulang = 0;
-      await tidur(jeda);
     } catch (e) {
       if (ulang >= 3) throw new Error(`Sambungan printer putus di tengah cetak (${Math.round((i / data.length) * 100)}%). Dekatkan HP ke printer, cek baterai printer, lalu coba lagi.`);
       ulang++;
