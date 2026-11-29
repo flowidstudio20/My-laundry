@@ -1,0 +1,415 @@
+<title>Rancangan Mecca Laundry</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Pacifico&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: dokumen rancangan satu kolom, mockup HP berjajar yang turun jadi satu kolom di layar sempit */
+:root{
+  --bg:#f4f7fc; --surface:#ffffff; --fg:#0f1d33; --muted:#55627a; --line:#dbe3f0;
+  --brand:#1463d8; --brand-2:#2f8cff; --brand-soft:#e6f0ff; --ink-on-brand:#ffffff;
+  --ok:#14804a; --ok-soft:#e3f5ea; --warn:#a15c00; --warn-soft:#fff2dc; --wait:#5a6b85;
+  --paper:#fffef9; --paper-ink:#1b1b1b;
+  --f-body:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-brand:"Pacifico","Brush Script MT",cursive;
+  --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0b1322; --surface:#121d31; --fg:#e7eefb; --muted:#9aa9c2; --line:#24324c;
+  --brand:#4b96ff; --brand-2:#6fb0ff; --brand-soft:#16294a; --ink-on-brand:#06101f;
+  --ok:#5ad08f; --ok-soft:#123323; --warn:#ffb54d; --warn-soft:#3a2a10; --wait:#8d9bb4;
+  --paper:#f3f1ea; --paper-ink:#1b1b1b; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0b1322; --surface:#121d31; --fg:#e7eefb; --muted:#9aa9c2; --line:#24324c;
+  --brand:#4b96ff; --brand-2:#6fb0ff; --brand-soft:#16294a; --ink-on-brand:#06101f;
+  --ok:#5ad08f; --ok-soft:#123323; --warn:#ffb54d; --warn-soft:#3a2a10; --wait:#8d9bb4;
+  --paper:#f3f1ea; --paper-ink:#1b1b1b; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.6;margin:0}
+.wrap{max-width:1040px;margin:0 auto;padding-block:0 64px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{line-height:1.25;text-wrap:balance;margin:0}
+h2{font-size:1.45rem;font-weight:800;letter-spacing:-.01em}
+h3{font-size:1.02rem;font-weight:700}
+p{margin:0;max-width:68ch}
+a{color:var(--brand)}
+code,.mono{font-family:var(--f-mono);font-size:.86em}
+
+.hero{margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 40px);padding-bottom:36px;
+  background:linear-gradient(120deg,#0d4fb8,#2f8cff);color:#fff}
+.hero .in{max-width:1040px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:10px}
+.wordmark{font-family:var(--f-brand);font-size:clamp(2.2rem,6vw,3.3rem);line-height:1.15;font-weight:400}
+.hero .eyebrow{text-transform:uppercase;letter-spacing:.12em;font-size:.75rem;font-weight:700;opacity:.85}
+.hero p{opacity:.95;font-size:1.02rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);font-size:.82rem;font-weight:600}
+
+nav.toc{display:flex;flex-wrap:wrap;gap:6px 14px;padding:14px 0;border-bottom:1px solid var(--line);font-size:.86rem}
+nav.toc a{text-decoration:none;color:var(--muted);font-weight:600}
+nav.toc a:hover,nav.toc a:focus-visible{color:var(--brand)}
+
+section{padding-top:44px;display:grid;gap:16px}
+.lead{color:var(--muted)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;display:grid;gap:10px;align-content:start;min-width:0}
+.box ul{margin:0;padding-left:1.1em;display:grid;gap:4px}
+.tag{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:2px 8px;border-radius:6px;background:var(--brand-soft);color:var(--brand)}
+.tag.warn{background:var(--warn-soft);color:var(--warn)}
+.tag.ok{background:var(--ok-soft);color:var(--ok)}
+
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.9rem;min-width:560px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.74rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);background:var(--bg)}
+tr:last-child td{border-bottom:0}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* phone mockups */
+.phones{display:flex;flex-wrap:wrap;gap:22px;justify-content:flex-start}
+.phone-col{display:grid;gap:8px;justify-items:center;width:268px;max-width:100%}
+.phone-col figcaption{font-size:.82rem;color:var(--muted);text-align:center;max-width:250px}
+.phone{width:258px;max-width:100%;height:520px;border-radius:30px;border:8px solid #0f1a2c;background:#fff;color:#14213a;overflow:hidden;display:flex;flex-direction:column;font-size:11.5px;line-height:1.45;box-shadow:0 10px 30px rgba(15,29,51,.18)}
+.ph-top{background:linear-gradient(120deg,#0d4fb8,#2f8cff);color:#fff;padding:14px 12px 12px}
+.ph-top .wm{font-family:var(--f-brand);font-size:20px;line-height:1.2}
+.ph-body{flex:1;padding:10px;display:grid;gap:8px;align-content:start;overflow:hidden;background:#f3f6fb}
+.card{background:#fff;border:1px solid #dfe6f2;border-radius:10px;padding:8px 10px;display:grid;gap:3px}
+.row{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.btn{display:block;text-align:center;border-radius:8px;padding:8px;font-weight:700;background:#1463d8;color:#fff}
+.btn.wa{background:#1f9d55}
+.btn.ghost{background:#fff;color:#1463d8;border:1px solid #1463d8}
+.small{font-size:10px;color:#5b6884}
+.pill{font-size:9.5px;font-weight:700;padding:2px 7px;border-radius:999px;white-space:nowrap}
+.p-blue{background:#e6f0ff;color:#1463d8}.p-green{background:#e3f5ea;color:#14804a}.p-amber{background:#fff2dc;color:#a15c00}.p-grey{background:#eceff4;color:#5a6b85}
+.tabbar{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid #dfe6f2;background:#fff;text-align:center;font-size:9px;color:#5b6884;padding:6px 0 8px}
+.tabbar b{display:block;font-size:13px}
+.tabbar .on{color:#1463d8;font-weight:700}
+.field{border:1px solid #cfd8e6;border-radius:7px;padding:6px 8px;background:#fff;color:#5b6884}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.stat{background:#fff;border:1px solid #dfe6f2;border-radius:9px;padding:7px 8px}
+.stat b{display:block;font-size:16px;color:#0f1d33}
+.tl{display:grid;gap:0;padding-left:4px}
+.tl div{position:relative;padding:0 0 9px 16px;border-left:2px solid #c9d6ea}
+.tl div:last-child{border-left-color:transparent}
+.tl div::before{content:"";position:absolute;left:-6px;top:2px;width:10px;height:10px;border-radius:50%;background:#c9d6ea}
+.tl .done::before{background:#14804a}.tl .now::before{background:#1463d8;box-shadow:0 0 0 3px #cfe1ff}
+.tl .done{border-left-color:#14804a}
+.stamps{display:flex;gap:4px}.stamps i{width:14px;height:14px;border-radius:50%;border:2px solid #1463d8;display:block}.stamps i.f{background:#1463d8}
+.qr{width:62px;height:62px;background:
+  repeating-linear-gradient(90deg,#111 0 4px,transparent 4px 7px),repeating-linear-gradient(0deg,#111 0 3px,transparent 3px 8px);opacity:.85;border:4px solid #fff;outline:2px solid #111;margin:0 auto}
+
+/* receipt */
+.receipt{background:var(--paper);color:var(--paper-ink);font-family:var(--f-mono);font-size:12px;line-height:1.5;padding:16px 14px;width:290px;max-width:100%;border-radius:4px;box-shadow:0 6px 20px rgba(0,0,0,.12);white-space:pre;overflow-x:auto}
+.wa-bubble{background:#dcf8c6;color:#111b21;border-radius:10px 10px 10px 2px;padding:10px 12px;font-size:13px;line-height:1.5;max-width:330px;white-space:pre-line;box-shadow:0 1px 2px rgba(0,0,0,.15)}
+
+/* flow */
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.step{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-weight:600;font-size:.88rem}
+.step small{display:block;font-weight:500;color:var(--muted);font-size:.76rem}
+.arrow{color:var(--muted);font-weight:700}
+
+ol.phase{margin:0;padding-left:1.3em;display:grid;gap:10px}
+ol.phase li::marker{font-weight:800;color:var(--brand)}
+.ask{border:2px solid var(--brand);background:var(--brand-soft)}
+.ask ol{margin:0;padding-left:1.2em;display:grid;gap:6px}
+footer{margin-top:48px;color:var(--muted);font-size:.82rem}
+@media (prefers-reduced-motion: reduce){*{scroll-behavior:auto!important}}
+</style>
+
+<header class="hero">
+  <div class="in">
+    <span class="eyebrow">Rancangan website · versi 1 · 29 Nov 2026</span>
+    <div class="wordmark">Mecca Laundry</div>
+    <p>Website pelanggan dan aplikasi admin di HP untuk laundry kiloan &amp; satuan di Perumahan Graha Mustamindo Permai 3, Rimba Panjang, Kampar. Semua komponen memakai paket gratis.</p>
+    <div class="chips">
+      <span class="chip">Next.js</span><span class="chip">Supabase</span><span class="chip">Vercel</span><span class="chip">Notifikasi WhatsApp</span><span class="chip">Printer RPP02N 58 mm</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav class="toc" aria-label="Daftar isi">
+    <a href="#teknologi">Teknologi</a><a href="#halaman">Daftar halaman</a><a href="#tampilan">Contoh tampilan</a><a href="#alur">Alur nota</a><a href="#struk">Struk &amp; WA</a><a href="#harga">Layanan &amp; harga</a><a href="#role">Role</a><a href="#database">Database</a><a href="#tahap">Tahap kerja</a><a href="#konfirmasi">Perlu dikonfirmasi</a>
+  </nav>
+
+  <section id="teknologi">
+    <h2>Teknologi dan biaya</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Bagian</th><th>Dipakai</th><th>Batas paket gratis</th><th>Biaya</th></tr></thead>
+      <tbody>
+        <tr><td>Website + backend</td><td>Next.js (App Router, TypeScript, Tailwind)</td><td>-</td><td class="num">Rp0</td></tr>
+        <tr><td>Database, login admin, foto</td><td>Supabase</td><td>DB 500 MB, foto 1 GB. Proyek berhenti jika 7 hari tanpa aktivitas, jadi ditambah pengecekan harian otomatis</td><td class="num">Rp0</td></tr>
+        <tr><td>Hosting</td><td>Vercel (paket Hobby)</td><td>Cukup untuk trafik laundry. Catatan: aturan Hobby untuk non-komersial</td><td class="num">Rp0</td></tr>
+        <tr><td>Alamat website</td><td><code>mecca-laundry.vercel.app</code></td><td>Domain sendiri opsional nanti</td><td class="num">Rp0</td></tr>
+        <tr><td>Notifikasi WA</td><td>Link <code>wa.me</code> dengan pesan terisi otomatis</td><td>Admin tekan Kirim sekali per pesan</td><td class="num">Rp0</td></tr>
+        <tr><td>Cetak struk</td><td>Web Bluetooth dari Chrome Android ke RPP02N, cadangan RawBT</td><td>Hanya Chrome/Edge di Android</td><td class="num">Rp0</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="halaman">
+    <h2>Daftar halaman</h2>
+    <div class="grid2">
+      <div class="box">
+        <span class="tag">Untuk pelanggan</span>
+        <h3>Website publik</h3>
+        <ul>
+          <li><b>Beranda</b> <code>/</code>: keunggulan, layanan &amp; harga, kalkulator, status buka/tutup otomatis, lokasi, tombol WA melayang</li>
+          <li><b>Pesan antar-jemput</b> <code>/pesan</code>: form nama, WA, alamat, titik lokasi di peta, layanan, jadwal jemput</li>
+          <li><b>Cek cucian</b> <code>/cek</code>: masukkan nomor nota + 4 digit akhir nomor HP</li>
+          <li><b>Nota &amp; status</b> <code>/n/[kode]</code>: dibuka dari QR di struk. Lacak status seperti resi, rincian, QRIS, kartu stempel</li>
+        </ul>
+      </div>
+      <div class="box">
+        <span class="tag">Khusus admin, wajib login</span>
+        <h3>Aplikasi admin (PWA, dipasang di HP)</h3>
+        <ul>
+          <li><b>Beranda</b>: ringkasan hari ini, deadline hari ini, cucian lebih dari 14 hari belum diambil</li>
+          <li><b>Nota baru</b>: pilih/tambah pelanggan, layanan, berat, jumlah item, foto bukti, rak</li>
+          <li><b>Cucian</b>: daftar &amp; filter status, ubah status, kirim WA, cetak struk</li>
+          <li><b>Scan QR</b>: arahkan kamera ke struk/plastik untuk membuka nota</li>
+          <li><b>Pesanan masuk</b>: dari form website, ubah jadi nota</li>
+          <li><b>Pelanggan</b>: data &amp; riwayat cucian</li>
+          <li><b>Lainnya</b>: layanan &amp; harga, laporan, printer, template pesan WA, pengaturan toko</li>
+        </ul>
+      </div>
+    </div>
+    <p class="lead">Fitur tambahan yang dimasukkan versi 1: QR di struk (1), lacak cucian seperti resi (2), foto bukti &amp; jumlah item (3), kartu stempel (4), bisa dipasang di HP (5), pengingat deadline &amp; cucian lama (7), QRIS di nota (9), lokasi rak (6), cetak thermal (8).</p>
+  </section>
+
+  <section id="tampilan">
+    <h2>Contoh tampilan di HP</h2>
+    <p class="lead">Gambaran kasar susunan layar, bukan desain akhir. Warna biru dan tulisan putih mengikuti spanduk toko.</p>
+    <div class="phones">
+
+      <figure class="phone-col" style="margin:0">
+        <div class="phone" aria-label="Contoh beranda pelanggan">
+          <div class="ph-top"><div class="wm">Mecca Laundry</div><div>Laundry Kiloan &amp; Satuan</div><div class="small" style="color:#dbe9ff">● Buka · tutup 21.30</div></div>
+          <div class="ph-body">
+            <div class="row" style="gap:6px"><span class="pill p-blue">Cuci Kering Setrika</span><span class="pill p-blue">Antar Jemput</span></div>
+            <div class="card"><b>Layanan &amp; harga</b>
+              <div class="row"><span>Cuci kering setrika</span><b>Rp7.000/kg</b></div>
+              <div class="row"><span>Cuci kering lipat</span><b>Rp5.000/kg</b></div>
+              <div class="row"><span>Bedcover besar</span><b>Rp25.000</b></div>
+              <span class="small">Harga contoh, belum dikonfirmasi</span></div>
+            <div class="card"><b>Hitung biaya</b><div class="field">Cuci kering setrika ▾</div><div class="row"><div class="field" style="flex:1">3,5 kg</div><b>Rp24.500</b></div></div>
+            <span class="btn">Pesan antar-jemput</span>
+            <span class="btn ghost">Cek status cucian</span>
+            <span class="btn wa">Chat WhatsApp</span>
+          </div>
+        </div>
+        <figcaption>Beranda pelanggan</figcaption>
+      </figure>
+
+      <figure class="phone-col" style="margin:0">
+        <div class="phone" aria-label="Contoh halaman status nota">
+          <div class="ph-top"><div class="small" style="color:#dbe9ff">Nota</div><div style="font-size:16px;font-weight:800">MCL-0012</div><div>Kak Rina · masuk 29 Nov 09.15</div></div>
+          <div class="ph-body">
+            <div class="card"><div class="row"><b>Status</b><span class="pill p-blue">Disetrika</span></div>
+              <div class="tl">
+                <div class="done"><b>Diterima</b> <span class="small">29 Nov 09.15</span></div>
+                <div class="done"><b>Dicuci</b> <span class="small">29 Nov 11.40</span></div>
+                <div class="now"><b>Disetrika</b> <span class="small">30 Nov 08.05</span></div>
+                <div><span class="small">Siap diambil · perkiraan 1 Des</span></div>
+              </div></div>
+            <div class="card"><div class="row"><span>Cuci kering setrika 3,5 kg</span><span>24.500</span></div><div class="row"><span>Bedcover 1 pcs</span><span>25.000</span></div><div class="row"><b>Total</b><b>Rp49.500</b></div><span class="pill p-amber" style="justify-self:start">Belum lunas</span></div>
+            <div class="card"><b>Bayar pakai QRIS</b><div class="qr" aria-hidden="true"></div></div>
+            <div class="card"><b>Kartu stempel 3/10</b><div class="stamps"><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+          </div>
+        </div>
+        <figcaption>Halaman status, dibuka dari QR di struk</figcaption>
+      </figure>
+
+      <figure class="phone-col" style="margin:0">
+        <div class="phone" aria-label="Contoh beranda admin">
+          <div class="ph-top"><div class="row"><b style="font-size:14px">Admin</b><span class="small" style="color:#dbe9ff">Sab, 29 Nov</span></div></div>
+          <div class="ph-body">
+            <div class="stats">
+              <div class="stat"><span class="small">Nota hari ini</span><b>8</b></div>
+              <div class="stat"><span class="small">Pendapatan</span><b>Rp312rb</b></div>
+              <div class="stat"><span class="small">Diproses</span><b>14</b></div>
+              <div class="stat"><span class="small">Siap diambil</span><b>5</b></div>
+            </div>
+            <div class="card" style="border-color:#f2c27a"><div class="row"><b>Deadline hari ini</b><span class="pill p-amber">3</span></div><span class="small">MCL-0009 · MCL-0010 · MCL-0011</span></div>
+            <div class="card"><div class="row"><b>Belum diambil &gt; 14 hari</b><span class="pill p-grey">2</span></div><span class="small">Kirim pengingat WA →</span></div>
+            <div class="card"><div class="row"><b>Pesanan antar-jemput baru</b><span class="pill p-green">1</span></div><span class="small">Dimas · Jl. Sepakat · jemput 16.00</span></div>
+            <span class="btn">＋ Nota baru</span>
+            <span class="btn ghost">Scan QR struk</span>
+          </div>
+          <div class="tabbar"><span class="on"><b>⌂</b>Beranda</span><span><b>＋</b>Nota</span><span><b>≡</b>Cucian</span><span><b>☺</b>Pelanggan</span><span><b>⋯</b>Lainnya</span></div>
+        </div>
+        <figcaption>Beranda admin</figcaption>
+      </figure>
+
+      <figure class="phone-col" style="margin:0">
+        <div class="phone" aria-label="Contoh detail nota admin">
+          <div class="ph-top"><div class="row"><b style="font-size:14px">MCL-0012</b><span class="pill p-amber">Belum lunas</span></div><div>Kak Rina · 0812-xxxx-1234</div></div>
+          <div class="ph-body">
+            <div class="card"><b>Ubah status</b>
+              <div class="row" style="flex-wrap:wrap;justify-content:flex-start;gap:4px"><span class="pill p-grey">Diterima</span><span class="pill p-grey">Dicuci</span><span class="pill p-blue">Disetrika</span><span class="pill p-green">Siap diambil</span><span class="pill p-grey">Selesai</span></div></div>
+            <div class="card"><b>Item</b><span class="small">5 kaos · 3 celana · 1 jaket · 1 bedcover</span><span class="small">Catatan: noda di kemeja putih</span><div class="row" style="justify-content:flex-start;gap:4px"><span style="width:38px;height:30px;background:#cdd8ea;border-radius:5px"></span><span style="width:38px;height:30px;background:#cdd8ea;border-radius:5px"></span><span class="small">2 foto</span></div></div>
+            <div class="card"><div class="row"><span>Rak</span><b>B-3</b></div><div class="row"><span>Selesai</span><b>1 Des 2026</b></div></div>
+            <span class="btn wa">Kirim WA: Siap diambil</span>
+            <span class="btn">Cetak struk (RPP02N)</span>
+            <span class="btn ghost">Tandai lunas</span>
+          </div>
+          <div class="tabbar"><span><b>⌂</b>Beranda</span><span><b>＋</b>Nota</span><span class="on"><b>≡</b>Cucian</span><span><b>☺</b>Pelanggan</span><span><b>⋯</b>Lainnya</span></div>
+        </div>
+        <figcaption>Detail nota di admin</figcaption>
+      </figure>
+
+    </div>
+  </section>
+
+  <section id="alur">
+    <h2>Alur satu nota</h2>
+    <div class="flow">
+      <div class="step">Pelanggan datang / pesan jemput<small>atau dari form website</small></div><span class="arrow">→</span>
+      <div class="step">Admin buat nota<small>timbang, hitung item, foto, rak</small></div><span class="arrow">→</span>
+      <div class="step">Cetak struk + WA nota<small>struk ber-QR</small></div><span class="arrow">→</span>
+      <div class="step">Dicuci → Disetrika<small>ubah status, pelanggan lihat di link</small></div><span class="arrow">→</span>
+      <div class="step">Siap diambil/diantar<small>WA otomatis terisi</small></div><span class="arrow">→</span>
+      <div class="step">Lunas &amp; Selesai<small>stempel +1, WA terima kasih + link ulasan</small></div>
+    </div>
+    <p class="lead">Setiap perubahan status dicatat dengan jam, jadi pelanggan melihat riwayatnya seperti lacak paket.</p>
+  </section>
+
+  <section id="struk">
+    <h2>Struk 58 mm dan pesan WA</h2>
+    <div class="grid2">
+      <div class="box" style="justify-items:start">
+        <h3>Struk di printer RPP02N (32 huruf per baris)</h3>
+<div class="receipt">         MECCA LAUNDRY
+ Laundry Kiloan &amp; Satuan
+ Graha Mustamindo Permai 3
+ Blok H No.1, Rimba Panjang
+     WA 0831-1304-3873
+--------------------------------
+Nota   : MCL-0012
+Masuk  : 29/11/26 09:15
+Selesai: 01/12/26
+Nama   : Rina
+--------------------------------
+Cuci Kering Setrika
+  3,5 kg x 7.000         24.500
+Bedcover Besar
+  1 pcs x 25.000         25.000
+--------------------------------
+TOTAL                    49.500
+Status : BELUM LUNAS
+Item   : 10 pcs   Rak: B-3
+--------------------------------
+        [  QR CODE  ]
+  Scan untuk cek status cucian
+       Terima kasih :)</div>
+        <p class="small lead" style="font-size:.82rem">Harga di struk adalah contoh.</p>
+      </div>
+      <div class="box">
+        <h3>Template pesan WA (bisa diubah di admin)</h3>
+        <div class="wa-bubble">Halo Kak Rina 👋
+Cucian Kakak dengan nota *MCL-0012* sudah *SIAP DIAMBIL* ✅
+Total: Rp49.500 (belum lunas)
+Cek &amp; bayar QRIS: mecca-laundry.vercel.app/n/MCL-0012-7KQ
+Terima kasih, Mecca Laundry 💙</div>
+        <ul>
+          <li>Nota baru dibuat (rincian &amp; total)</li>
+          <li>Sedang diproses</li>
+          <li>Siap diambil / siap diantar</li>
+          <li>Pengingat belum bayar</li>
+          <li>Pengingat cucian belum diambil</li>
+          <li>Terima kasih + link ulasan Google</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="harga">
+    <h2>Layanan dan harga</h2>
+    <p class="lead">Link Google Maps tidak memuat daftar harga. Dari spanduk toko terbaca: Laundry Kiloan &amp; Satuan, Cuci Kering Setrika, Antar Jemput, Harga Hemat, Wangi &amp; Rapi. Harga di bawah hanya contoh untuk mengisi tampilan dan bisa diubah kapan saja di admin.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Layanan</th><th>Satuan</th><th>Harga contoh</th><th>Lama</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>Cuci kering setrika</td><td>kg</td><td class="num">Rp7.000</td><td>2–3 hari</td><td><span class="tag ok">Ada di spanduk</span></td></tr>
+        <tr><td>Cuci kering lipat (tanpa setrika)</td><td>kg</td><td class="num">Rp5.000</td><td>2 hari</td><td><span class="tag warn">Perlu cek</span></td></tr>
+        <tr><td>Setrika saja</td><td>kg</td><td class="num">Rp4.000</td><td>1–2 hari</td><td><span class="tag warn">Perlu cek</span></td></tr>
+        <tr><td>Express (tambahan)</td><td>kg</td><td class="num">+Rp3.000</td><td>1 hari</td><td><span class="tag warn">Perlu cek</span></td></tr>
+        <tr><td>Bedcover / selimut besar</td><td>pcs</td><td class="num">Rp25.000</td><td>3 hari</td><td><span class="tag warn">Perlu cek</span></td></tr>
+        <tr><td>Sprei / selimut kecil</td><td>pcs</td><td class="num">Rp10.000</td><td>3 hari</td><td><span class="tag warn">Perlu cek</span></td></tr>
+        <tr><td>Antar-jemput</td><td>-</td><td class="num">Gratis radius ? km</td><td>-</td><td><span class="tag ok">Ada di spanduk</span></td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="role">
+    <h2>Role pengguna</h2>
+    <p class="lead">Dua role yang login: Pemilik dan Karyawan. Pelanggan tidak perlu login. Setiap perubahan status mencatat siapa yang mengubah.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Akses</th><th>Pemilik</th><th>Karyawan</th></tr></thead>
+      <tbody>
+        <tr><td>Buat nota, timbang, foto bukti, rak</td><td>Ya</td><td>Ya</td></tr>
+        <tr><td>Ubah status, kirim WA, cetak struk</td><td>Ya</td><td>Ya</td></tr>
+        <tr><td>Tandai lunas</td><td>Ya</td><td>Ya</td></tr>
+        <tr><td>Lihat &amp; tambah pelanggan, proses pesanan antar-jemput</td><td>Ya</td><td>Ya</td></tr>
+        <tr><td>Hapus atau batalkan nota</td><td>Ya</td><td>Tidak</td></tr>
+        <tr><td>Ubah layanan &amp; harga</td><td>Ya</td><td>Tidak</td></tr>
+        <tr><td>Lihat laporan pendapatan</td><td>Ya</td><td>Tidak</td></tr>
+        <tr><td>Pengaturan toko, QRIS, template WA</td><td>Ya</td><td>Tidak</td></tr>
+        <tr><td>Tambah atau hapus akun karyawan</td><td>Ya</td><td>Tidak</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="database">
+    <h2>Struktur database (Supabase)</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Tabel</th><th>Isi</th></tr></thead>
+      <tbody>
+        <tr><td><code>profil</code></td><td>Akun yang login: nama, role (pemilik/karyawan), aktif/nonaktif. Terhubung ke Supabase Auth</td></tr>
+        <tr><td><code>pengaturan</code></td><td>Nama toko, alamat, nomor WA, jam buka per hari, gambar QRIS, link ulasan Google, template pesan WA, target stempel (10)</td></tr>
+        <tr><td><code>layanan</code></td><td>Nama, satuan (kg/pcs), harga, lama pengerjaan, aktif/nonaktif, urutan tampil</td></tr>
+        <tr><td><code>pelanggan</code></td><td>Nama, nomor WA, alamat, titik lokasi, catatan, jumlah stempel</td></tr>
+        <tr><td><code>nota</code></td><td>Kode (MCL-0012), kode rahasia untuk link, pelanggan, total, status, bayar (lunas/belum, tunai/transfer/QRIS), rak, jumlah item, catatan, tanggal masuk &amp; perkiraan selesai</td></tr>
+        <tr><td><code>nota_item</code></td><td>Layanan, jumlah/berat, harga saat itu, subtotal</td></tr>
+        <tr><td><code>riwayat_status</code></td><td>Status, jam, admin yang mengubah. Dipakai untuk tampilan lacak cucian</td></tr>
+        <tr><td><code>foto_nota</code></td><td>Foto bukti cucian (disimpan di Supabase Storage)</td></tr>
+        <tr><td><code>pesanan</code></td><td>Pesanan antar-jemput dari website: nama, WA, alamat, lokasi, jadwal, status (baru/diproses/jadi nota)</td></tr>
+      </tbody>
+    </table></div>
+    <div class="box">
+      <h3>Keamanan data pelanggan</h3>
+      <ul>
+        <li>Hanya admin yang login yang bisa melihat dan mengubah data (Row Level Security di Supabase).</li>
+        <li>Link status memakai kode acak tambahan (<code>MCL-0012-7KQ</code>), jadi orang lain tidak bisa menebak nota pelanggan lain dengan mengganti angka.</li>
+        <li>Halaman cek manual meminta nomor nota <em>dan</em> 4 digit akhir nomor HP.</li>
+        <li>Halaman status hanya menampilkan nama depan, tanpa nomor HP dan alamat.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="tahap">
+    <h2>Tahap pengerjaan</h2>
+    <ol class="phase">
+      <li><b>Persiapan</b>: kamu buat akun GitHub, Supabase, dan Vercel (aku pandu langkahnya). Aku buat project Next.js dan tabel database.</li>
+      <li><b>Admin inti</b>: login, layanan &amp; harga, pelanggan, nota baru, ubah status, kirim WA.</li>
+      <li><b>Cetak struk</b>: sambung ke RPP02N lewat Bluetooth, cadangan RawBT. Dites langsung dengan printermu.</li>
+      <li><b>Website pelanggan</b>: beranda, kalkulator, halaman status ber-QR, cek cucian, form antar-jemput, SEO lokal.</li>
+      <li><b>Pelengkap</b>: foto bukti, kartu stempel, laporan, pengingat, pasang di HP.</li>
+      <li><b>Online</b>: deploy ke Vercel, isi link website di Google Business Profile.</li>
+    </ol>
+  </section>
+
+  <section id="konfirmasi">
+    <div class="box ask">
+      <h2>Perlu kamu konfirmasi sebelum mulai</h2>
+      <ol>
+        <li><b>Daftar layanan dan harga asli</b>, atau setuju pakai harga contoh dulu lalu diubah sendiri di admin.</li>
+        <li><b>Jam buka</b> tiap hari (tutup 21.30 sudah terlihat di Google Maps; jam buka dan hari libur?).</li>
+        <li><b>Antar-jemput</b>: gratis sampai berapa km, dan ongkir di luar itu.</li>
+        <li><b>Daftar fitur</b> di atas sudah sesuai? Ada yang dihapus atau ditambah?</li>
+        <li><b>Kartu stempel</b>: cuci berapa kali dapat hadiah apa? (contoh: 10 kali, gratis 3 kg)</li>
+        <li>Punya <b>QRIS</b>? Kalau ada, siapkan gambarnya.</li>
+      </ol>
+    </div>
+  </section>
+
+  <footer>Rancangan disusun dari data Google Business Profile Mecca Laundry dan spanduk toko. Tampilan HP adalah sketsa susunan, desain akhir menyusul saat dibuat.</footer>
+</div>
