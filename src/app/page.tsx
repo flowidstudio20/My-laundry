@@ -44,6 +44,8 @@ export default async function Beranda() {
     name: toko.nama_toko,
     description: toko.tagline,
     url: situsUrl(),
+    logo: `${situsUrl()}/logo-mecca.png`,
+    image: `${situsUrl()}/logo-mecca.png`,
     telephone: `+${toko.no_wa}`,
     address: {
       "@type": "PostalAddress",

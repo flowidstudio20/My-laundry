@@ -28,7 +28,7 @@ npm run dev
   `update profil set peran = 'pemilik', aktif = true where id = (select id from auth.users where email = 'admin@meccalaundry.app');`
 - Pasang ke layar utama: menu Chrome → **Tambahkan ke layar utama**.
 - Printer: **Lainnya → Printer**, sambungkan `RPP02N` lewat Bluetooth. Bila gagal, pasang RawBT sebagai cadangan.
-- Ikon aplikasi (`src/lib/ikon/gambar.tsx`) masih sementara, ganti dengan logo asli.
+- Ikon tab dan aplikasi diambil dari logo Mecca Laundry: `src/app/icon.png`, `src/app/apple-icon.png`, `src/app/favicon.ico`, `public/ikon-*.png`.
 
 ## Online di Vercel (tahap 5)
 
