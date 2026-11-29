@@ -8,6 +8,7 @@ import { IlustrasiHero } from "@/components/publik/ilustrasi";
 export default function MasukPage() {
   const [nama, setNama] = useState("");
   const [sandi, setSandi] = useState("");
+  const [lihat, setLihat] = useState(false);
   const [proses, setProses] = useState(false);
   const [galat, setGalat] = useState("");
 
@@ -62,7 +63,29 @@ export default function MasukPage() {
             <label htmlFor="sandi" className="label">
               Kata sandi
             </label>
-            <input id="sandi" type="password" className="field" value={sandi} onChange={(e) => setSandi(e.target.value)} placeholder="Kata sandi" autoComplete="current-password" />
+            <div className="relative">
+              <input
+                id="sandi"
+                type={lihat ? "text" : "password"}
+                className="field pr-20"
+                value={sandi}
+                onChange={(e) => setSandi(e.target.value)}
+                placeholder="Kata sandi"
+                autoComplete="current-password"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+              />
+              <button
+                type="button"
+                onClick={() => setLihat(!lihat)}
+                aria-pressed={lihat}
+                className="absolute inset-y-0 right-1 my-1 rounded-md px-3 text-sm font-semibold text-brand hover:bg-surface-2"
+              >
+                {lihat ? "Tutup" : "Lihat"}
+              </button>
+            </div>
+            <p className="mt-1 text-xs text-muted">Huruf besar dan kecil dibedakan. Cek juga isian otomatis dari browser.</p>
           </div>
 
           {galat && (
