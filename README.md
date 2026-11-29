@@ -29,3 +29,13 @@ npm run dev
 - Pasang ke layar utama: menu Chrome → **Tambahkan ke layar utama**.
 - Printer: **Lainnya → Printer**, sambungkan `RPP02N` lewat Bluetooth. Bila gagal, pasang RawBT sebagai cadangan.
 - Ikon aplikasi (`src/lib/ikon/gambar.tsx`) masih sementara, ganti dengan logo asli.
+
+## Online di Vercel (tahap 5)
+
+1. Daftar di https://vercel.com dengan akun GitHub, lalu **Add New → Project → Import** repo `My-laundry`.
+2. Di **Environment Variables** isi:
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+   - `NEXT_PUBLIC_SITE_URL` = alamat website, misal `https://mecca-laundry.vercel.app`
+3. Klik **Deploy**. Setiap push ke `main` otomatis meng-update website.
+4. `vercel.json` menjalankan `/api/jaga` sekali sehari supaya database Supabase gratis tidak tertidur.
