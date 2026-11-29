@@ -130,14 +130,20 @@ function waktu(iso: string) {
   }).format(new Date(iso));
 }
 
-export type OpsiCetak = { qr: boolean; salinan: number };
+/** pelan: potongan 20 byte dan menunggu printer (paling stabil); cepat: potongan 100 byte. */
+export type Kecepatan = "pelan" | "sedang" | "cepat";
+export type OpsiCetak = { qr: boolean; salinan: number; kecepatan: Kecepatan };
 
 export function opsiCetak(): OpsiCetak {
   try {
     const o = JSON.parse(localStorage.getItem("mecca-cetak") ?? "{}");
-    return { qr: o.qr ?? true, salinan: Math.min(Math.max(Number(o.salinan) || 1, 1), 3) };
+    return {
+      qr: o.qr ?? true,
+      salinan: Math.min(Math.max(Number(o.salinan) || 1, 1), 3),
+      kecepatan: ["pelan", "sedang", "cepat"].includes(o.kecepatan) ? o.kecepatan : "pelan",
+    };
   } catch {
-    return { qr: true, salinan: 1 };
+    return { qr: true, salinan: 1, kecepatan: "pelan" };
   }
 }
 
@@ -251,7 +257,7 @@ type Perangkat = {
   gatt?: {
     connected: boolean;
     connect(): Promise<{
-      getPrimaryServices(): Promise<{ getCharacteristics(): Promise<Karakteristik[]> }[]>;
+      getPrimaryServices(): Promise<{ uuid?: string; getCharacteristics(): Promise<Karakteristik[]> }[]>;
     }>;
   };
 };
@@ -275,10 +281,18 @@ export function namaPrinter() {
   return perangkat?.name ?? null;
 }
 
+// Urutan layanan yang dicoba: layanan cetak RPP02N dulu, baru yang umum.
+const PRIORITAS = ["000018f0", "e7810a71", "49535343", "0000ff00", "0000ffe0"];
+
 async function siapkan(p: Perangkat) {
   const server = await p.gatt!.connect();
   const daftar = await server.getPrimaryServices();
-  for (const layanan of daftar) {
+  const urut = [...daftar].sort((a, b) => {
+    const ia = PRIORITAS.findIndex((x) => a.uuid?.startsWith(x));
+    const ib = PRIORITAS.findIndex((x) => b.uuid?.startsWith(x));
+    return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+  });
+  for (const layanan of urut) {
     for (const k of await layanan.getCharacteristics()) {
       if (k.properties.writeWithoutResponse || k.properties.write) {
         perangkat = p;
@@ -311,15 +325,47 @@ async function pastikanTersambung() {
   await hubungkanPrinter();
 }
 
+const ATURAN: Record<Kecepatan, { potong: number; jeda: number }> = {
+  pelan: { potong: 20, jeda: 20 },
+  sedang: { potong: 50, jeda: 25 },
+  cepat: { potong: 100, jeda: 30 },
+};
+
+const tidur = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/**
+ * Kirim data sedikit demi sedikit. Printer murah memorinya kecil: kalau dibanjiri,
+ * ia memutus Bluetooth di tengah struk. Bila putus, sambung ulang dan lanjutkan dari potongan terakhir.
+ */
 export async function cetakBluetooth(data: Uint8Array) {
   await pastikanTersambung();
-  const k = tulis!;
-  const potong = 100;
-  for (let i = 0; i < data.length; i += potong) {
+  const { potong, jeda } = ATURAN[opsiCetak().kecepatan];
+  let i = 0;
+  let ulang = 0;
+  while (i < data.length) {
     const bagian = data.slice(i, i + potong);
-    if (k.properties.writeWithoutResponse) await k.writeValueWithoutResponse(bagian);
-    else await k.writeValueWithResponse(bagian);
-    await new Promise((r) => setTimeout(r, 25));
+    try {
+      const k = tulis!;
+      // Tulis dengan balasan bila didukung: printer memberi tanda siap sebelum potongan berikutnya.
+      if (k.properties.write) await k.writeValueWithResponse(bagian);
+      else await k.writeValueWithoutResponse(bagian);
+      i += bagian.length;
+      ulang = 0;
+      await tidur(jeda);
+    } catch (e) {
+      if (ulang >= 3) throw new Error(`Sambungan printer putus di tengah cetak (${Math.round((i / data.length) * 100)}%). Dekatkan HP ke printer, cek baterai printer, lalu coba lagi.`);
+      ulang++;
+      await tidur(600 * ulang);
+      if (perangkat) {
+        try {
+          await siapkan(perangkat);
+        } catch {
+          /* dicoba lagi di putaran berikutnya */
+        }
+      } else {
+        throw e;
+      }
+    }
   }
 }
 

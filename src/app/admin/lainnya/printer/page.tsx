@@ -11,13 +11,14 @@ import {
   opsiCetak,
   simpanOpsiCetak,
   strukTes,
+  type Kecepatan,
   type OpsiCetak,
 } from "@/lib/printer";
 
 export default function Printer() {
   const [bt, setBt] = useState<boolean | null>(null);
   const [nama, setNama] = useState<string | null>(null);
-  const [opsi, setOpsi] = useState<OpsiCetak>({ qr: true, salinan: 1 });
+  const [opsi, setOpsi] = useState<OpsiCetak>({ qr: true, salinan: 1, kecepatan: "pelan" });
   const [pesan, setPesan] = useState<{ jenis: "ok" | "galat"; teks: string } | null>(null);
   const [sibuk, setSibuk] = useState(false);
 
@@ -98,6 +99,17 @@ export default function Printer() {
                 </button>
               ))}
             </div>
+          </fieldset>
+          <fieldset>
+            <legend className="label">Kecepatan kirim ke printer</legend>
+            <div className="grid grid-cols-3 gap-2">
+              {(["pelan", "sedang", "cepat"] as Kecepatan[]).map((k) => (
+                <button key={k} type="button" aria-pressed={opsi.kecepatan === k} onClick={() => ubahOpsi({ ...opsi, kecepatan: k })} className={opsi.kecepatan === k ? "btn-primary" : "btn-line"}>
+                  {k === "pelan" ? "Pelan" : k === "sedang" ? "Sedang" : "Cepat"}
+                </button>
+              ))}
+            </div>
+            <p className="mt-1 text-xs text-muted">Kalau struk berhenti di tengah atau Bluetooth putus, pakai Pelan. Coba Sedang kalau Pelan sudah lancar tapi terasa lambat.</p>
           </fieldset>
           <p className="text-xs text-muted">Disimpan di HP ini saja.</p>
         </section>
