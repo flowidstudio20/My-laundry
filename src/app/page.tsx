@@ -189,7 +189,7 @@ export default async function Beranda() {
             <div className="card p-5">
               <h2 className="text-xl font-extrabold">Kartu stempel</h2>
               <p className="mt-1 text-muted">
-                Setiap cucian diambil dapat 1 stempel. Kumpulkan {toko.target_stempel}, dapat <b className="text-ink">{toko.hadiah_stempel.toLowerCase()}</b>.
+                Setiap cucian diambil dapat 1 stempel. Kumpulkan {toko.target_stempel}, dapat <b className="text-ink">{toko.hadiah_stempel}</b> di cucian berikutnya.
               </p>
               <ol className="mt-4 grid grid-cols-5 gap-2" aria-label={`Contoh kartu ${toko.target_stempel} stempel`}>
                 {Array.from({ length: toko.target_stempel }, (_, i) => (
@@ -199,7 +199,7 @@ export default async function Beranda() {
                       i === toko.target_stempel - 1 ? "border-brand bg-brand text-on-brand" : "border-dashed border-brand/40 text-brand-strong"
                     }`}
                   >
-                    {i === toko.target_stempel - 1 ? "Gratis" : i + 1}
+                    {i === toko.target_stempel - 1 ? "Hadiah" : i + 1}
                   </li>
                 ))}
               </ol>

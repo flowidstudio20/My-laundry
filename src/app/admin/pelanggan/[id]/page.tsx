@@ -45,15 +45,6 @@ export default function DetailPelanggan() {
   const belum = nota.filter((n) => n.status_bayar === "belum" && n.status !== "batal");
   const totalBelanja = nota.filter((n) => n.status !== "batal").reduce((s, n) => s + n.total, 0);
 
-  async function tukar() {
-    if (!p) return;
-    if (!confirm(`Tukar ${target} stempel dengan hadiah "${pengaturan!.hadiah_stempel}"?`)) return;
-    const { error } = await supabase.from("pelanggan").update({ stempel: p.stempel - target }).eq("id", p.id);
-    if (error) return setToast({ jenis: "galat", teks: pesanError(error) });
-    setToast({ jenis: "ok", teks: "Stempel ditukar. Berikan hadiahnya ke pelanggan." });
-    muat();
-  }
-
   return (
     <main className="pb-6">
       <Kepala judul={p.nama} kembali="/admin/pelanggan" aksi={<button className="btn-line min-h-11 px-3 text-sm" onClick={() => setUbah(!ubah)}>{ubah ? "Tutup" : "Ubah"}</button>} />
@@ -110,9 +101,9 @@ export default function DetailPelanggan() {
           </ol>
           <p className="mt-3 text-sm text-muted">Hadiah: {pengaturan.hadiah_stempel}. Stempel bertambah otomatis setiap cucian diambil.</p>
           {bisaTukar && (
-            <button className="btn-primary mt-3 w-full" onClick={tukar}>
-              Tukar {target} stempel
-            </button>
+            <Link href="/admin/nota/baru" className="btn-primary mt-3 w-full">
+              Stempel penuh: buat nota dengan potongan
+            </Link>
           )}
         </section>
 

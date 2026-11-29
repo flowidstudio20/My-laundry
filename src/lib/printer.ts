@@ -196,9 +196,10 @@ export function strukNota(d: {
     if (nota.jumlah_item) s.baris(`  Jumlah potong: ${nota.jumlah_item}`);
     if (nota.rincian_item) s.paragraf(`  ${nota.rincian_item}`);
     s.garis();
-    if (nota.diskon > 0) {
+    if (nota.diskon > 0 || nota.potongan_stempel > 0) {
       s.kiriKanan("Subtotal", uang(subtotal));
-      s.kiriKanan("Diskon", "-" + uang(nota.diskon));
+      if (nota.diskon > 0) s.kiriKanan("Diskon", "-" + uang(nota.diskon));
+      if (nota.potongan_stempel > 0) s.kiriKanan("Tukar stempel", "-" + uang(nota.potongan_stempel));
     }
     s.tebal(true).ukuran(1).kiriKanan("TOTAL", "Rp" + uang(nota.total)).ukuran(0).tebal(false).baris();
     s.tengah().tebal(true);

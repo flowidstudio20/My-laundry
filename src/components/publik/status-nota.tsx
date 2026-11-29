@@ -16,6 +16,7 @@ type Data = {
   status_bayar: "belum" | "lunas";
   total: number;
   diskon: number;
+  potongan_stempel?: number;
   express: boolean;
   antar: boolean;
   estimasi_selesai: string | null;
@@ -159,6 +160,9 @@ export function StatusNota({
           ))}
         </ul>
         <dl className="grid gap-1 border-t border-line p-4">
+          {(data.potongan_stempel ?? 0) > 0 && (
+            <div className="flex justify-between text-sm"><dt className="text-muted">Tukar stempel</dt><dd className="tabular-nums">-{rupiah(data.potongan_stempel ?? 0)}</dd></div>
+          )}
           {data.diskon > 0 && (
             <div className="flex justify-between text-sm"><dt className="text-muted">Diskon</dt><dd className="tabular-nums">-{rupiah(data.diskon)}</dd></div>
           )}
@@ -194,7 +198,7 @@ export function StatusNota({
           <div className="h-full rounded-full bg-brand" style={{ width: `${Math.min(100, (data.stempel / targetStempel) * 100)}%` }} />
         </div>
         <p className="mt-2 text-sm text-muted">
-          {data.stempel >= targetStempel ? `Stempel penuh! Tukarkan dengan ${hadiah.toLowerCase()} di toko.` : `${targetStempel - data.stempel} stempel lagi untuk ${hadiah.toLowerCase()}.`}
+          {data.stempel >= targetStempel ? `Stempel penuh! Dapat ${hadiah} di cucian berikutnya.` : `${targetStempel - data.stempel} stempel lagi untuk dapat ${hadiah}.`}
         </p>
       </section>
 

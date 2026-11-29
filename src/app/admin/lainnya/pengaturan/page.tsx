@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useSesi } from "@/components/sesi";
 import { KhususPemilik } from "@/components/khusus-pemilik";
 import { Kepala, Toast } from "@/components/ui";
-import { normalWa, pesanError, tampilWa, waValid } from "@/lib/format";
+import { normalWa, pesanError, rupiah, tampilWa, waValid } from "@/lib/format";
 import { TEMPLATE_WA } from "@/lib/wa";
 import { segarkanWebsite } from "@/app/actions";
 import type { Tables } from "@/lib/supabase/database.types";
@@ -31,7 +31,7 @@ function Pengaturan() {
     link_maps: p.link_maps,
     link_ulasan: p.link_ulasan,
     target_stempel: String(p.target_stempel),
-    hadiah_stempel: p.hadiah_stempel,
+    nilai_hadiah: String(p.nilai_hadiah ?? 10000),
     gratis_antar_km: String(p.gratis_antar_km),
     ongkir_per_km: String(p.ongkir_per_km),
   });
@@ -58,7 +58,8 @@ function Pengaturan() {
         link_maps: isi.link_maps.trim(),
         link_ulasan: isi.link_ulasan.trim(),
         target_stempel: Math.max(1, Number(isi.target_stempel) || 10),
-        hadiah_stempel: isi.hadiah_stempel.trim(),
+        nilai_hadiah: Number(isi.nilai_hadiah) || 0,
+        hadiah_stempel: `Potongan ${rupiah(Number(isi.nilai_hadiah) || 0)}`,
         gratis_antar_km: Number(isi.gratis_antar_km.replace(",", ".")) || 0,
         ongkir_per_km: Number(isi.ongkir_per_km) || 0,
         jam_buka: jam,
@@ -153,7 +154,7 @@ function Pengaturan() {
             {teks("target_stempel", "Target stempel", { mode: "numeric" })}
             {teks("gratis_antar_km", "Gratis antar (km)", { mode: "decimal" })}
           </div>
-          {teks("hadiah_stempel", "Hadiah stempel penuh")}
+          {teks("nilai_hadiah", "Potongan saat stempel penuh (Rp)", { mode: "numeric", ket: "Dipotong otomatis dari nota saat pelanggan menukar stempel." })}
           {teks("ongkir_per_km", "Ongkir per km setelahnya (Rp)", { mode: "numeric" })}
         </section>
 

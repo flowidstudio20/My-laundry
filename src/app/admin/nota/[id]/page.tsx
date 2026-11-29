@@ -275,10 +275,11 @@ function DetailNota() {
             ))}
           </ul>
           <dl className="grid gap-1 border-t border-line p-4 text-sm">
-            {nota.diskon > 0 && (
+            {(nota.diskon > 0 || nota.potongan_stempel > 0) && (
               <>
                 <div className="flex justify-between"><dt className="text-muted">Subtotal</dt><dd className="tabular-nums">{rupiah(subtotal)}</dd></div>
-                <div className="flex justify-between"><dt className="text-muted">Diskon</dt><dd className="tabular-nums">-{rupiah(nota.diskon)}</dd></div>
+                {nota.diskon > 0 && <div className="flex justify-between"><dt className="text-muted">Diskon</dt><dd className="tabular-nums">-{rupiah(nota.diskon)}</dd></div>}
+                {nota.potongan_stempel > 0 && <div className="flex justify-between"><dt className="text-muted">Tukar stempel</dt><dd className="tabular-nums">-{rupiah(nota.potongan_stempel)}</dd></div>}
               </>
             )}
             <div className="flex justify-between text-base font-bold"><dt>Total</dt><dd className="tabular-nums">{rupiah(nota.total)}</dd></div>

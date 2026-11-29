@@ -84,6 +84,7 @@ export type Database = {
           metode_bayar: Database["public"]["Enums"]["metode_bayar"] | null
           pelanggan_id: number
           pesanan_id: number | null
+          potongan_stempel: number
           rak: string
           rincian_item: string
           selesai_pada: string | null
@@ -109,6 +110,7 @@ export type Database = {
           metode_bayar?: Database["public"]["Enums"]["metode_bayar"] | null
           pelanggan_id: number
           pesanan_id?: number | null
+          potongan_stempel?: number
           rak?: string
           rincian_item?: string
           selesai_pada?: string | null
@@ -134,6 +136,7 @@ export type Database = {
           metode_bayar?: Database["public"]["Enums"]["metode_bayar"] | null
           pelanggan_id?: number
           pesanan_id?: number | null
+          potongan_stempel?: number
           rak?: string
           rincian_item?: string
           selesai_pada?: string | null
@@ -264,6 +267,7 @@ export type Database = {
           link_ulasan: string
           lng: number | null
           nama_toko: string
+          nilai_hadiah: number
           no_wa: string
           ongkir_per_km: number
           qris_path: string | null
@@ -284,6 +288,7 @@ export type Database = {
           link_ulasan?: string
           lng?: number | null
           nama_toko: string
+          nilai_hadiah?: number
           no_wa?: string
           ongkir_per_km?: number
           qris_path?: string | null
@@ -304,6 +309,7 @@ export type Database = {
           link_ulasan?: string
           lng?: number | null
           nama_toko?: string
+          nilai_hadiah?: number
           no_wa?: string
           ongkir_per_km?: number
           qris_path?: string | null

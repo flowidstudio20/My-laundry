@@ -45,6 +45,7 @@ function NotaBaru() {
   const [lunas, setLunas] = useState(false);
   const [metode, setMetode] = useState<Enums<"metode_bayar">>("tunai");
   const [diskon, setDiskon] = useState("");
+  const [tukarStempel, setTukarStempel] = useState(false);
   const [proses, setProses] = useState(false);
   const [galat, setGalat] = useState("");
   const [awalPesanan, setAwalPesanan] = useState<Tables<"pesanan"> | null>(null);
@@ -89,7 +90,9 @@ function NotaBaru() {
   );
   const subtotal = dipilih.reduce((s, x) => s + Math.round(x.l.harga * x.j), 0);
   const nilaiDiskon = pemilik ? Math.min(Number(diskon) || 0, subtotal) : 0;
-  const total = subtotal - nilaiDiskon;
+  const bisaTukar = !!pelanggan && !!pengaturan && pelanggan.stempel >= pengaturan.target_stempel;
+  const potonganStempel = tukarStempel && bisaTukar ? (pengaturan?.nilai_hadiah ?? 0) : 0;
+  const total = Math.max(subtotal - nilaiDiskon - potonganStempel, 0);
 
   // Perkiraan selesai otomatis dari layanan terlama, atau 1 hari jika express.
   useEffect(() => {
@@ -121,6 +124,7 @@ function NotaBaru() {
         status_bayar: lunas ? "lunas" : "belum",
         metode_bayar: lunas ? metode : null,
         diskon: nilaiDiskon,
+        tukar_stempel: potonganStempel > 0,
         pesanan_id: awalPesanan?.id ?? null,
       },
       p_item: dipilih.map((x) => ({
@@ -296,6 +300,17 @@ function NotaBaru() {
               </div>
             </fieldset>
           )}
+          {bisaTukar && (
+            <div className="rounded-lg border-2 border-brand bg-brand-soft p-3">
+              <Saklar
+                id="tukar"
+                label={`Tukar stempel: potong ${rupiah(pengaturan?.nilai_hadiah ?? 0)}`}
+                keterangan={`Stempel ${pelanggan?.stempel}/${pengaturan?.target_stempel} sudah penuh. Kalau dipakai, stempel berkurang ${pengaturan?.target_stempel}.`}
+                nyala={tukarStempel}
+                ubah={setTukarStempel}
+              />
+            </div>
+          )}
           {pemilik && (
             <div>
               <label htmlFor="diskon" className="label">
@@ -316,7 +331,7 @@ function NotaBaru() {
       <div className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 border-t border-line bg-surface">
         <div className="mx-auto flex max-w-xl items-center gap-3 px-4 py-3">
           <div className="min-w-0 flex-1">
-            <p className="text-xs text-muted">{nilaiDiskon > 0 ? `Diskon ${rupiah(nilaiDiskon)}` : "Total"}</p>
+            <p className="text-xs text-muted">{nilaiDiskon + potonganStempel > 0 ? `Potongan ${rupiah(nilaiDiskon + potonganStempel)}` : "Total"}</p>
             <p className="text-xl font-extrabold tabular-nums">{rupiah(total)}</p>
           </div>
           <button className="btn-primary min-h-12 px-6" onClick={simpan} disabled={proses}>
