@@ -5,6 +5,8 @@ import { useCallback, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { IkonWa } from "@/components/ikon";
+import { IlustrasiTahap } from "./ilustrasi";
+import { IkonLayanan } from "./ikon-laundry";
 import { ALUR_STATUS, LABEL_SATUAN, LABEL_STATUS, angka, rupiah, tanggal, type StatusNota as Status } from "@/lib/format";
 
 type Data = {
@@ -88,9 +90,14 @@ export function StatusNota({
   return (
     <div className="grid gap-4">
       <section aria-labelledby="h-status" className={`rounded-xl p-5 ${siap ? "bg-[#f2b233] text-[#3a2600]" : "bg-brand text-on-brand"}`}>
-        <p className="text-sm font-semibold opacity-90">Halo Kak {data.nama} · {data.kode}</p>
-        <h1 id="h-status" className="mt-1 text-3xl font-extrabold">{LABEL_STATUS[data.status]}</h1>
-        <p className="mt-1">{PESAN[data.status]}</p>
+        <div className="flex items-start gap-3">
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-semibold opacity-90">Halo Kak {data.nama} · {data.kode}</p>
+            <h1 id="h-status" className="mt-1 text-3xl font-extrabold">{LABEL_STATUS[data.status]}</h1>
+            <p className="mt-1">{PESAN[data.status]}</p>
+          </div>
+          <IlustrasiTahap tahap={data.status} className="size-24 shrink-0" />
+        </div>
         {data.estimasi_selesai && data.status !== "selesai" && data.status !== "batal" && !siap && (
           <p className="mt-3 text-sm font-semibold">Perkiraan selesai: {tanggal(data.estimasi_selesai, { jam: true })}</p>
         )}
@@ -137,8 +144,11 @@ export function StatusNota({
         </div>
         <ul className="divide-y divide-line">
           {data.item.map((i, n) => (
-            <li key={n} className="flex items-baseline justify-between gap-3 px-4 py-3">
-              <span>
+            <li key={n} className="flex items-center justify-between gap-3 px-4 py-3">
+              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand">
+                <IkonLayanan nama={i.nama} className="size-5" />
+              </span>
+              <span className="min-w-0 flex-1">
                 <span className="block font-semibold">{i.nama}</span>
                 <span className="text-sm text-muted tabular-nums">{angka(Number(i.jumlah))} {LABEL_SATUAN[i.satuan]} × {rupiah(i.harga)}</span>
               </span>

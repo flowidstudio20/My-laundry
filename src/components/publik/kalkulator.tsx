@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { LABEL_SATUAN, rupiah } from "@/lib/format";
 import type { Tables } from "@/lib/supabase/database.types";
+import { IkonLayanan } from "./ikon-laundry";
 
 type Layanan = Pick<Tables<"layanan">, "id" | "nama" | "harga" | "satuan" | "kategori" | "lama_hari">;
 
@@ -53,7 +54,10 @@ export function Kalkulator({ layanan }: { layanan: Layanan[] }) {
             {satuan.map((l) => {
               const j = potong[l.id] ?? 0;
               return (
-                <li key={l.id} className="flex items-center gap-2 rounded-lg border border-line p-2 pl-3">
+                <li key={l.id} className="flex items-center gap-2 rounded-lg border border-line p-2">
+                  <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-brand-soft text-brand">
+                    <IkonLayanan nama={l.nama} className="size-5" />
+                  </span>
                   <span className="min-w-0 flex-1 text-sm">
                     <span className="block font-semibold">{l.nama}</span>
                     <span className="text-muted">{rupiah(l.harga)}/{LABEL_SATUAN[l.satuan]}</span>
