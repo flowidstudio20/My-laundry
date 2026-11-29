@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useSesi } from "@/components/sesi";
-import { IkonTambah } from "@/components/ikon";
+import { IkonMesin, IkonNota, IkonScan, IkonTambah } from "@/components/ikon";
+import { IkonDompet } from "@/components/publik/ikon-laundry";
 import { IlustrasiHero } from "@/components/publik/ilustrasi";
 import { ChipBayar, Galat, Memuat } from "@/components/ui";
 import { ALUR_STATUS, LABEL_STATUS, awalHariIni, hariIni, hariLalu, rupiah, tanggal } from "@/lib/format";
@@ -86,6 +87,24 @@ export default function Beranda() {
           <IkonTambah className="size-6" />
           Buat nota baru
         </Link>
+        {/* Pintasan besar untuk pekerjaan harian, supaya tidak perlu mencari di menu. */}
+        <nav aria-label="Pintasan" className="mt-3 grid grid-cols-2 gap-2">
+          {[
+            { href: "/admin/cucian", label: "Cucian", Ikon: IkonMesin },
+            { href: "/admin/nota", label: "Cari nota", Ikon: IkonNota },
+            { href: "/admin/nota/scan", label: "Scan nota", Ikon: IkonScan },
+            { href: "/admin/lainnya/kasir", label: "Tutup kasir", Ikon: IkonDompet },
+          ].map(({ href, label, Ikon }) => (
+            <Link
+              key={href}
+              href={href}
+              className="flex min-h-14 items-center gap-2 rounded-xl border-2 border-white/40 px-3 font-bold text-white hover:bg-white/10"
+            >
+              <Ikon className="size-6 shrink-0" />
+              {label}
+            </Link>
+          ))}
+        </nav>
       </header>
 
       {galat && <Galat teks={galat} ulang={muat} />}

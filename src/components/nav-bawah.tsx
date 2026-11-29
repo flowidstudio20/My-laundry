@@ -27,14 +27,14 @@ export function NavBawah() {
               <Link
                 href={href}
                 aria-current={aktif ? "page" : undefined}
-                className={`flex min-h-16 flex-col items-center justify-center gap-0.5 text-xs font-semibold transition-colors ${
+                className={`flex min-h-16 flex-col items-center justify-center gap-0.5 text-[clamp(12px,0.8rem,14px)] font-bold transition-colors ${
                   aktif ? "text-brand" : "text-muted hover:text-ink"
                 }`}
               >
                 <span
-                  className={`grid h-7 w-12 place-items-center rounded-full ${aktif ? "bg-brand-soft" : ""}`}
+                  className={`grid h-8 w-14 place-items-center rounded-full ${aktif ? "bg-brand-soft" : ""}`}
                 >
-                  <Ikon className="size-5" />
+                  <Ikon className="size-6" />
                 </span>
                 {label}
               </Link>

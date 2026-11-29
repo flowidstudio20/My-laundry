@@ -15,10 +15,11 @@ export function Kepala({
   aksi?: React.ReactNode;
 }) {
   return (
-    <header className="sticky top-0 z-10 flex min-h-14 items-center gap-2 border-b border-line bg-surface px-2">
+    <header className="sticky top-0 z-10 flex min-h-14 items-center gap-2 border-b border-line bg-surface px-2 py-1">
       {kembali ? (
-        <Link href={kembali} aria-label="Kembali" className="grid size-11 place-items-center rounded-lg text-ink hover:bg-surface-2">
+        <Link href={kembali} className="flex min-h-11 shrink-0 items-center gap-1 rounded-lg pl-2 pr-3 font-semibold text-brand hover:bg-surface-2">
           <IkonKembali className="size-5" />
+          Kembali
         </Link>
       ) : (
         <span className="w-2" />

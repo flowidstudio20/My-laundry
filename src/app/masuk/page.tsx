@@ -4,6 +4,7 @@ import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { emailAkun } from "@/lib/akun";
 import { IlustrasiHero } from "@/components/publik/ilustrasi";
+import { PenerapUkuran } from "@/components/ukuran-huruf";
 
 export default function MasukPage() {
   const [nama, setNama] = useState("");
@@ -35,6 +36,7 @@ export default function MasukPage() {
 
   return (
     <main className="min-h-dvh bg-[linear-gradient(160deg,#0b4da2_0%,#083a7a_100%)]">
+      <PenerapUkuran />
       <div className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center px-4 py-10">
         <IlustrasiHero className="mx-auto mb-2 w-52" />
         <header className="mb-8 text-center text-white">

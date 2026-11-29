@@ -194,7 +194,7 @@ function DetailNota() {
               {ALUR_STATUS.map((s, i) => (
                 <li key={s} className="text-center">
                   <span className={`block h-2 rounded-full ${i <= posisi ? "bg-brand" : "bg-line"}`} />
-                  <span className={`mt-1 block text-[11px] leading-tight ${i === posisi ? "font-bold text-ink" : "text-muted"}`}>{LABEL_STATUS[s]}</span>
+                  <span className={`mt-1 block text-[0.72rem] leading-tight ${i === posisi ? "font-bold text-ink" : "text-muted"}`}>{LABEL_STATUS[s]}</span>
                 </li>
               ))}
             </ol>

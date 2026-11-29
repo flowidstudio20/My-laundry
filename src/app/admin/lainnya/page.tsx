@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useSesi } from "@/components/sesi";
 import { Kepala } from "@/components/ui";
+import { PilihUkuran } from "@/components/ukuran-huruf";
 import { IkonCetak, IkonGrafik, IkonNota, IkonOrang, IkonTag, IkonToko } from "@/components/ikon";
 import { IkonDompet, IkonMotor } from "@/components/publik/ikon-laundry";
 
@@ -36,6 +37,8 @@ export default function Lainnya() {
             <p className="text-sm text-muted">{pemilik ? "Pemilik" : "Karyawan"}</p>
           </div>
         </section>
+
+        <PilihUkuran />
 
         <nav aria-label="Menu lainnya" className="card">
           <ul className="divide-y divide-line">
