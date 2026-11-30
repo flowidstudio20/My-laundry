@@ -387,7 +387,18 @@ const tidur = (ms: number) => new Promise((r) => setTimeout(r, ms));
  * Kirim data sedikit demi sedikit. Printer murah memorinya kecil: kalau dibanjiri,
  * ia memutus Bluetooth di tengah struk. Bila putus, sambung ulang dan lanjutkan dari potongan terakhir.
  */
-export async function cetakBluetooth(data: Uint8Array) {
+/** Kirim satu potongan; kalau Bluetooth HP macet lebih dari 4 detik, anggap gagal supaya bisa disambung ulang. */
+async function kirimPotongan(k: Karakteristik, bagian: Uint8Array<ArrayBuffer>, jeda: number) {
+  const kirim = k.properties.write ? k.writeValueWithResponse(bagian) : k.writeValueWithoutResponse(bagian);
+  await Promise.race([
+    kirim,
+    new Promise((_, gagal) => setTimeout(() => gagal(new Error("Printer tidak menjawab")), 4000)),
+  ]);
+  // Balasan printer sudah menahan laju; jeda hanya dipakai saat menulis tanpa balasan.
+  if (!k.properties.write) await tidur(jeda);
+}
+
+async function jalankanCetak(data: Uint8Array) {
   await pastikanTersambung();
   const { potong, jeda } = ATURAN[opsiCetak().kecepatan];
   // Printer butuh jeda setelah tersambung dan setelah perintah reset (ESC @);
@@ -395,10 +406,7 @@ export async function cetakBluetooth(data: Uint8Array) {
   await tidur(400);
   let i = 0;
   if (data[0] === 0x1b && data[1] === 0x40) {
-    const k = tulis!;
-    const reset = data.slice(0, 2);
-    if (k.properties.write) await k.writeValueWithResponse(reset);
-    else await k.writeValueWithoutResponse(reset);
+    await kirimPotongan(tulis!, data.slice(0, 2), jeda);
     await tidur(300);
     i = 2;
   }
@@ -406,32 +414,53 @@ export async function cetakBluetooth(data: Uint8Array) {
   while (i < data.length) {
     const bagian = data.slice(i, i + potong);
     try {
-      const k = tulis!;
-      // Tulis dengan balasan bila didukung: printer memberi tanda siap sebelum potongan berikutnya.
-      // Balasan printer sudah menahan laju, jadi jeda hanya dipakai saat menulis tanpa balasan.
-      if (k.properties.write) {
-        await k.writeValueWithResponse(bagian);
-      } else {
-        await k.writeValueWithoutResponse(bagian);
-        await tidur(jeda);
-      }
+      await kirimPotongan(tulis!, bagian, jeda);
       i += bagian.length;
       ulang = 0;
     } catch (e) {
-      if (ulang >= 3) throw new Error(`Sambungan printer putus di tengah cetak (${Math.round((i / data.length) * 100)}%). Dekatkan HP ke printer, cek baterai printer, lalu coba lagi.`);
+      if (ulang >= 3) {
+        throw new Error(
+          `Sambungan printer putus di tengah cetak (${Math.round((i / data.length) * 100)}%). Dekatkan HP ke printer, cek baterai printer, lalu coba lagi.`,
+        );
+      }
       ulang++;
       await tidur(600 * ulang);
-      if (perangkat) {
-        try {
-          await siapkan(perangkat);
-        } catch {
-          /* dicoba lagi di putaran berikutnya */
-        }
-      } else {
-        throw e;
+      if (!perangkat) throw e;
+      try {
+        await siapkan(perangkat);
+      } catch {
+        /* dicoba lagi di putaran berikutnya */
       }
     }
   }
+  // Beri waktu printer menghabiskan isi memorinya sebelum cetakan berikutnya.
+  await tidur(800);
+}
+
+// Antrean: cetakan dikirim satu per satu. Tanpa ini, tombol yang tertekan dua kali
+// (atau nota lalu label) membuat dua aliran data bercampur dan struk tercetak putus-putus.
+let antrean: Promise<unknown> = Promise.resolve();
+let menunggu = 0;
+
+export function jumlahAntrean() {
+  return menunggu;
+}
+
+export function cetakBluetooth(data: Uint8Array) {
+  menunggu++;
+  const tugas = antrean.then(() => jalankanCetak(data));
+  antrean = tugas.catch(() => {}).finally(() => menunggu--);
+  return tugas;
+}
+
+/** Info untuk membandingkan HP satu dengan lainnya di halaman Printer. */
+export function infoPrinter() {
+  return {
+    nama: perangkat?.name ?? null,
+    tersambung: !!perangkat?.gatt?.connected,
+    cara: tulis ? (tulis.properties.write ? "dengan balasan (stabil)" : "tanpa balasan") : null,
+    kecepatan: opsiCetak().kecepatan,
+  };
 }
 
 /* ---------- RawBT (cadangan) ---------- */

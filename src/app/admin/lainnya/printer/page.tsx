@@ -7,6 +7,7 @@ import {
   cetakBluetooth,
   cetakRawBT,
   hubungkanPrinter,
+  infoPrinter,
   namaPrinter,
   opsiCetak,
   simpanOpsiCetak,
@@ -18,6 +19,7 @@ import {
 export default function Printer() {
   const [bt, setBt] = useState<boolean | null>(null);
   const [nama, setNama] = useState<string | null>(null);
+  const [info, setInfo] = useState<ReturnType<typeof infoPrinter> | null>(null);
   const [opsi, setOpsi] = useState<OpsiCetak>({ qr: true, salinan: 1, kecepatan: "pelan" });
   const [pesan, setPesan] = useState<{ jenis: "ok" | "galat"; teks: string } | null>(null);
   const [sibuk, setSibuk] = useState(false);
@@ -40,6 +42,7 @@ export default function Printer() {
     try {
       await fn();
       setNama(namaPrinter());
+      setInfo(infoPrinter());
       setPesan({ jenis: "ok", teks: ok });
     } catch (e) {
       const m = (e as Error).message;
@@ -65,6 +68,12 @@ export default function Printer() {
               <p className="rounded-lg bg-surface-2 p-3 text-sm font-semibold" role="status">
                 {nama ? `Tersambung: ${nama}` : "Belum tersambung"}
               </p>
+              {info?.cara && (
+                <dl className="grid gap-1 rounded-lg border border-line p-3 text-sm">
+                  <div className="flex justify-between gap-2"><dt className="text-muted">Cara kirim di HP ini</dt><dd className="text-right font-semibold">{info.cara}</dd></div>
+                  <div className="flex justify-between gap-2"><dt className="text-muted">Kecepatan</dt><dd className="font-semibold capitalize">{info.kecepatan}</dd></div>
+                </dl>
+              )}
               <div className="grid grid-cols-2 gap-2">
                 <button className="btn-primary" disabled={sibuk} onClick={() => jalankan(hubungkanPrinter, "Printer tersambung")}>
                   Sambungkan
