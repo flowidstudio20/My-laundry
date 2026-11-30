@@ -480,3 +480,20 @@ export async function cetak(data: Uint8Array) {
   cetakRawBT(data);
   return "rawbt" as const;
 }
+
+/** Ubah pesan error Bluetooth (bahasa Inggris teknis) menjadi petunjuk yang jelas. */
+export function pesanPrinter(e: unknown) {
+  const m = (e as Error)?.message ?? String(e);
+  if (/cancel|chooser/i.test(m)) return "Pemilihan printer dibatalkan. Tekan cetak lagi lalu pilih RPP02N.";
+  if (/bluetooth adapter|adapter not available|bluetooth is (off|disabled)/i.test(m))
+    return "Bluetooth HP mati. Nyalakan Bluetooth, lalu tekan cetak lagi.";
+  if (/no longer in range|out of range|not found|no devices/i.test(m))
+    return "Printer tidak ditemukan. Pastikan printer menyala dan dekat dengan HP, lalu coba lagi.";
+  if (/gatt|disconnected|network ?error|connection/i.test(m) || /tidak menjawab/i.test(m))
+    return "Sambungan ke printer terputus. Matikan lalu nyalakan printer, tekan Sambungkan di Lainnya, Printer, lalu cetak lagi.";
+  if (/security|permission|not allowed|user gesture/i.test(m))
+    return "HP belum mengizinkan Bluetooth untuk aplikasi ini. Izinkan saat diminta, lalu coba lagi.";
+  if (/tidak mendukung bluetooth/i.test(m)) return m;
+  if (/putus di tengah cetak/i.test(m)) return m;
+  return `Gagal mencetak. Coba matikan dan nyalakan printer, lalu cetak lagi. (Kode: ${m.slice(0, 80)})`;
+}

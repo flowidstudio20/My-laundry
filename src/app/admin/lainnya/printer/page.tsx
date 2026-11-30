@@ -9,6 +9,7 @@ import {
   hubungkanPrinter,
   infoPrinter,
   namaPrinter,
+  pesanPrinter,
   opsiCetak,
   simpanOpsiCetak,
   strukTes,
@@ -45,8 +46,7 @@ export default function Printer() {
       setInfo(infoPrinter());
       setPesan({ jenis: "ok", teks: ok });
     } catch (e) {
-      const m = (e as Error).message;
-      setPesan({ jenis: "galat", teks: /cancel|chooser/i.test(m) ? "Pemilihan printer dibatalkan." : m });
+      setPesan({ jenis: "galat", teks: pesanPrinter(e) });
     } finally {
       setSibuk(false);
     }

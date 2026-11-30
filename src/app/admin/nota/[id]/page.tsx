@@ -22,7 +22,7 @@ import {
   type StatusNota,
 } from "@/lib/format";
 import { TEMPLATE_WA, isiTemplate, linkWa, templateSaran, type KunciTemplate, type Nota, type NotaItem, type Pelanggan } from "@/lib/wa";
-import { cetak, strukLabel, strukNota } from "@/lib/printer";
+import { cetak, pesanPrinter, strukLabel, strukNota } from "@/lib/printer";
 import type { Enums, Tables, TablesUpdate } from "@/lib/supabase/database.types";
 
 export default function Halaman() {
@@ -109,10 +109,9 @@ function DetailNota() {
       const cara = await cetak(bytes);
       setToast({ jenis: "ok", teks: cara === "bluetooth" ? "Terkirim ke printer" : "Dibuka di RawBT" });
     } catch (e) {
-      const m = (e as Error).message;
       setToast({
         jenis: "galat",
-        teks: /cancel|chooser/i.test(m) ? "Pemilihan printer dibatalkan." : `Gagal mencetak: ${m}. Cek printer menyala, atau atur di Lainnya, Printer.`,
+        teks: pesanPrinter(e),
       });
     } finally {
       setSibuk("");
